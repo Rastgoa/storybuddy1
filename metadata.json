@@ -1,0 +1,6 @@
+{
+  "name": "StoryBuddy · چیرۆکخانە",
+  "description": "Offline interactive English-to-Sorani Kurdish kids' storybook featuring 8 classic fables across 4 levels, word-by-word RTL translations, voice narration, and comprehension quizzes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

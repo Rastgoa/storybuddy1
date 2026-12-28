@@ -1,0 +1,4414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B2237" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="StoryBuddy" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
+  <title>StoryBuddy · چیرۆکخانە</title>
+  <meta name="description" content="Offline interactive English-to-Sorani Kurdish kids' storybook featuring 8 classic fables across 4 levels, word-by-word RTL translations, voice narration, and comprehension quizzes." />
+  <meta property="og:title" content="StoryBuddy · چیرۆکخانە" />
+  <meta property="og:description" content="Offline interactive English-to-Sorani Kurdish kids' storybook featuring 8 classic fables across 4 levels, word-by-word RTL translations, voice narration, and comprehension quizzes." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --desk: #ECE4D6;
+      --desk-tint: #E4DAC8;
+      --paper: #FFFBF2;
+      --paper-soft: #F7F0E1;
+      --paper-rule: #E4D7C0;
+      --paper-rule-strong: #CEBEA1;
+      --ink: #231F1A;
+      --ink-muted: #5C5246;
+      --ink-soft: #7B7062;
+      --teal: #0F6B6B;
+      --teal-hover: #0B5252;
+      --teal-soft: #E3F1F0;
+      --teal-border: #B3D4D2;
+      --amber: #D97706;
+      --amber-bg: #FDE68A;
+      --amber-soft: #FEF3C7;
+      --amber-ink: #78350F;
+      --amber-border: #F5C96B;
+      --ok: #166534;
+      --ok-bg: #E7F6EC;
+      --ok-border: #9ED5B1;
+      --warn: #9A3412;
+      --warn-bg: #FFEFE5;
+      --warn-border: #F2B896;
+      --shadow-paper: 0 18px 46px -20px rgba(45, 36, 22, 0.22), 0 3px 10px rgba(45, 36, 22, 0.06);
+      --shadow-card: 0 8px 24px -14px rgba(45, 36, 22, 0.18), 0 1px 3px rgba(45, 36, 22, 0.05);
+      --shadow-pop: 0 16px 38px -10px rgba(35, 27, 16, 0.28), 0 2px 8px rgba(35, 27, 16, 0.10);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, Cambria, serif;
+      --font-sans: "Avenir Next", "Trebuchet MS", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-ku: "Noto Naskh Arabic", "Geeza Pro", "SF Arabic", "Damascus", "Baghdad", "Tahoma", "Arial", sans-serif;
+      --story-scale: 1;
+      --top-h: 54px;
+      --bot-h: 66px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      margin: 0;
+      padding: 0;
+      background: var(--desk);
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 0%, #F4EEE2 0%, transparent 70%),
+        linear-gradient(180deg, #EEE6D8 0%, #E7DEC9 100%);
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:focus-visible, .word-btn:focus-visible, .scrub-input:focus-visible {
+      outline: 2.5px solid var(--teal);
+      outline-offset: 2px;
+    }
+    .ku {
+      font-family: var(--font-ku);
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 1.8;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 251, 242, 0.94);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--paper-rule);
+      padding-top: env(safe-area-inset-top);
+    }
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      height: var(--top-h);
+      padding: 0 max(14px, env(safe-area-inset-left)) 0 max(14px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 0;
+      padding: 6px 4px;
+      min-height: 44px;
+      text-align: left;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-radius: 10px;
+    }
+    .brand-btn:hover .brand-en { color: var(--teal); }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: var(--teal);
+      color: #FFFBF2;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      line-height: 1;
+    }
+    .brand-en {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      transition: color 160ms var(--ease);
+    }
+    .brand-sep { color: var(--ink-soft); font-size: 13px; }
+    .brand-ku {
+      font-family: var(--font-ku);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--teal);
+      direction: rtl;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .top-stars {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--amber-ink);
+      padding: 0 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .top-stars .star-glyph { color: var(--amber); margin-right: 2px; }
+    .voice-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      min-width: 44px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--teal-border);
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms var(--ease), transform 120ms var(--ease);
+    }
+    .voice-btn:hover { background: #D4E9E8; }
+    .voice-btn:active { transform: scale(0.97); }
+    .size-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--paper-rule-strong);
+      border-radius: 9px;
+      background: var(--paper);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .size-btn {
+      border: 0;
+      background: transparent;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 8px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background 140ms var(--ease);
+    }
+    .size-btn + .size-btn { border-left: 1px solid var(--paper-rule); }
+    .size-btn:hover:not(:disabled) { background: var(--paper-soft); }
+    .size-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    /* MAIN WRAP */
+    .main-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px max(14px, env(safe-area-inset-left)) 44px max(14px, env(safe-area-inset-right));
+    }
+    body.in-reader .main-wrap {
+      padding-bottom: calc(var(--bot-h) + env(safe-area-inset-bottom) + 38px);
+    }
+
+    /* LIBRARY VIEW */
+    .library-hero {
+      background: var(--paper);
+      border: 1px solid var(--paper-rule);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      padding: 28px 26px 24px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .hero-kicker {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--teal);
+      letter-spacing: 0.02em;
+      margin: 0 0 8px;
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4.4vw, 38px);
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin: 0 auto 8px;
+      max-width: 22ch;
+      text-wrap: balance;
+    }
+    .hero-sub-ku {
+      font-family: var(--font-ku);
+      font-size: clamp(18px, 2.8vw, 22px);
+      color: var(--teal);
+      margin: 0 0 10px;
+      direction: rtl;
+      font-weight: 600;
+    }
+    .hero-desc {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 58ch;
+      margin: 0 auto 20px;
+    }
+    .level-filters {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--paper-soft);
+      border: 1px solid var(--paper-rule);
+      padding: 5px;
+      border-radius: 12px;
+      max-width: 100%;
+    }
+    .filter-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 36px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .filter-btn:hover { color: var(--ink); }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--teal);
+      color: #FFFBF2;
+      box-shadow: 0 2px 8px rgba(15, 107, 107, 0.25);
+    }
+
+    .level-section { margin-bottom: 28px; }
+    .level-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin: 0 0 14px;
+      border-bottom: 1px solid var(--paper-rule-strong);
+    }
+    .level-heading-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .level-heading h2 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+    .level-heading .level-ku {
+      font-family: var(--font-ku);
+      font-size: 16px;
+      color: var(--ink-muted);
+      direction: rtl;
+    }
+    .level-heading .level-hint {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .story-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 1px solid var(--paper-rule);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      text-align: left;
+      padding: 0;
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .story-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--teal-border);
+      box-shadow: 0 14px 30px -14px rgba(15, 107, 107, 0.24), 0 2px 6px rgba(45, 36, 22, 0.06);
+    }
+    .story-card:active { transform: translateY(0); }
+    .card-art {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--paper-soft);
+      border-bottom: 1px solid var(--paper-rule);
+      overflow: hidden;
+      display: block;
+    }
+    .card-art svg { width: 100%; height: 100%; display: block; }
+    .card-body {
+      padding: 15px 17px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-stars { color: var(--amber); letter-spacing: 1px; font-size: 13px; white-space: nowrap; }
+    .card-stars .empty { color: #D7CAB4; }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+      margin: 2px 0 0;
+    }
+    .card-title-ku {
+      font-family: var(--font-ku);
+      font-size: 17px;
+      color: var(--teal);
+      margin: 0;
+      direction: rtl;
+      text-align: right;
+    }
+    .card-teaser {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink-muted);
+      margin: 4px 0 10px;
+      flex: 1;
+    }
+    .card-cta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: auto;
+    }
+
+    .library-footer {
+      text-align: center;
+      padding: 18px 12px 8px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 6px 8px;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      min-height: 36px;
+    }
+    .link-btn:hover { color: var(--teal-hover); }
+
+    /* READER VIEW (A4 STORYBOOK SHEET) */
+    .reader-nav {
+      max-width: 794px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-btn, .pager-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--paper-rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .back-btn:hover, .pager-btn:hover:not(:disabled) {
+      background: var(--paper-soft);
+      border-color: var(--teal-border);
+      color: var(--teal);
+    }
+    .pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .pager-pair { display: inline-flex; gap: 6px; }
+
+    .a4-sheet {
+      position: relative;
+      max-width: 794px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--paper-rule);
+      border-radius: 10px;
+      box-shadow: var(--shadow-paper);
+      padding: clamp(22px, 4.6vw, 52px) clamp(18px, 5vw, 58px) clamp(28px, 4vw, 48px);
+    }
+    .a4-frame {
+      border-top: 2px double var(--paper-rule-strong);
+      border-bottom: 2px double var(--paper-rule-strong);
+      padding: 18px 0 16px;
+      margin-bottom: 22px;
+    }
+    .story-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+    .story-art-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--paper-rule);
+      background: var(--paper-soft);
+      margin-bottom: 20px;
+    }
+    .story-art-frame svg { width: 100%; height: 100%; display: block; }
+    .story-title-en {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 4.8vw, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      text-align: center;
+      margin: 0 0 6px;
+      text-wrap: balance;
+    }
+    .story-title-ku {
+      font-family: var(--font-ku);
+      font-size: clamp(21px, 3.2vw, 27px);
+      font-weight: 700;
+      color: var(--teal);
+      text-align: center;
+      direction: rtl;
+      margin: 0 0 12px;
+    }
+    .tap-tip {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .tap-tip strong { color: var(--amber-ink); font-weight: 700; }
+
+    /* STORY PROSE & TAPPABLE WORDS */
+    .story-prose {
+      font-family: var(--font-serif);
+      font-size: calc(21px * var(--story-scale));
+      line-height: 1.88;
+      color: var(--ink);
+      margin: 0 auto 28px;
+      max-width: 62ch;
+    }
+    .story-prose p {
+      margin: 0 0 1.05em;
+      text-align: left;
+    }
+    .word-unit {
+      display: inline;
+      white-space: normal;
+    }
+    .word-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      padding: 2px 3px;
+      margin: -2px -2px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline;
+      line-height: inherit;
+      transition: background 110ms var(--ease), color 110ms var(--ease), box-shadow 110ms var(--ease);
+    }
+    .word-btn:hover {
+      background: rgba(253, 230, 138, 0.5);
+    }
+    .word-btn.is-tapped {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      box-shadow: 0 0 0 2px var(--amber-border);
+    }
+    .word-btn.is-speaking {
+      background: var(--teal-soft);
+      color: var(--teal-hover);
+      box-shadow: 0 0 0 2px var(--teal);
+    }
+    .word-btn.is-tapped.is-speaking {
+      background: var(--amber-bg);
+      color: var(--ink);
+      box-shadow: 0 0 0 2.5px var(--teal);
+    }
+    .punct { color: inherit; }
+
+    /* MORAL CARD */
+    .moral-card {
+      background: var(--paper-soft);
+      border: 1px solid var(--paper-rule-strong);
+      border-radius: 12px;
+      padding: 20px 22px 18px;
+      margin: 26px 0 32px;
+      text-align: center;
+      position: relative;
+    }
+    .moral-inner {
+      border-top: 1px solid var(--paper-rule);
+      border-bottom: 1px solid var(--paper-rule);
+      padding: 14px 4px;
+    }
+    .moral-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--amber-ink);
+      margin: 0 0 8px;
+    }
+    .moral-en {
+      font-family: var(--font-serif);
+      font-size: calc(19px * min(1.22, var(--story-scale)));
+      font-style: italic;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+    .moral-ku {
+      font-family: var(--font-ku);
+      font-size: calc(19px * min(1.2, var(--story-scale)));
+      font-weight: 700;
+      color: var(--teal);
+      direction: rtl;
+      line-height: 1.85;
+      margin: 0 0 12px;
+    }
+    .moral-speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--teal-border);
+      background: var(--paper);
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 140ms var(--ease);
+    }
+    .moral-speak-btn:hover { background: var(--teal-soft); }
+
+    /* QUIZ SECTION */
+    .quiz-section {
+      padding-top: 8px;
+      border-top: 2px double var(--paper-rule-strong);
+      margin-top: 10px;
+    }
+    .quiz-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 16px;
+    }
+    .quiz-header h3 {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+    .quiz-header .quiz-ku {
+      font-family: var(--font-ku);
+      font-size: 17px;
+      color: var(--teal);
+      direction: rtl;
+      font-weight: 600;
+    }
+    .quiz-summary {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin: 0 0 16px;
+    }
+    .quiz-card {
+      background: #FFFEFA;
+      border: 1px solid var(--paper-rule);
+      border-radius: 12px;
+      padding: 18px 18px 16px;
+      margin-bottom: 16px;
+    }
+    .quiz-q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+    .quiz-q-text {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+    .hint-toggle {
+      border: 1px dashed var(--amber-border);
+      color: var(--amber-ink);
+      background: #FFFDF5;
+      border-radius: 8px;
+      padding: 6px 11px;
+      min-height: 36px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hint-toggle:hover { background: var(--amber-soft); }
+    .hint-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 0 0 12px;
+      font-family: var(--font-ku);
+      font-size: 16.5px;
+      color: var(--amber-ink);
+      direction: rtl;
+      text-align: right;
+      line-height: 1.8;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      width: 100%;
+      padding: 11px 13px;
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid var(--paper-rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.4;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--paper-soft);
+      border-color: var(--teal);
+    }
+    .quiz-opt:disabled { cursor: default; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--paper-soft);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .quiz-opt.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .quiz-opt.is-correct .opt-letter { background: var(--ok); color: #fff; }
+    .quiz-opt.is-wrong {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+    .quiz-opt.is-wrong .opt-letter { background: var(--warn); color: #fff; }
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .quiz-feedback.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+    .quiz-feedback.wrong {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+    }
+    .quiz-feedback strong { display: block; margin-bottom: 3px; }
+    .quiz-feedback .fb-ku {
+      display: block;
+      font-family: var(--font-ku);
+      font-size: 15.5px;
+      direction: rtl;
+      text-align: right;
+      margin-top: 6px;
+      line-height: 1.8;
+    }
+
+    .quiz-result-banner {
+      background: var(--paper-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 12px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-top: 18px;
+    }
+    .result-stars {
+      font-size: 32px;
+      letter-spacing: 5px;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .result-stars .empty { color: #D7CAB4; }
+    .result-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+    .result-ku {
+      font-family: var(--font-ku);
+      font-size: 18px;
+      color: var(--teal);
+      margin: 0 0 14px;
+      direction: rtl;
+      font-weight: 700;
+    }
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: var(--teal);
+      color: #FFFBF2;
+      border: 1px solid var(--teal);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 150ms var(--ease);
+    }
+    .btn-primary:hover { background: var(--teal-hover); }
+    .btn-secondary {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--paper-rule-strong);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-secondary:hover { background: var(--paper-soft); }
+
+    /* FLOATING WORD BUBBLE */
+    .word-bubble {
+      position: fixed;
+      z-index: 70;
+      width: min(312px, calc(100vw - 24px));
+      background: #FFFDF8;
+      border: 1.5px solid var(--amber-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-pop);
+      padding: 13px 14px 12px;
+      color: var(--ink);
+      transform-origin: center bottom;
+      animation: popIn 160ms var(--ease);
+    }
+    .word-bubble[hidden] { display: none; }
+    .bubble-arrow {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #FFFDF8;
+      border-left: 1.5px solid var(--amber-border);
+      border-top: 1.5px solid var(--amber-border);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .word-bubble[data-pos="above"] .bubble-arrow {
+      bottom: -7px;
+      transform: rotate(225deg);
+    }
+    .word-bubble[data-pos="below"] .bubble-arrow {
+      top: -7px;
+      transform: rotate(45deg);
+    }
+    .bubble-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .bubble-en {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--amber-ink);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .bubble-close {
+      border: 0;
+      background: var(--paper-soft);
+      color: var(--ink-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bubble-close:hover { background: var(--paper-rule); color: var(--ink); }
+    .bubble-ku {
+      font-family: var(--font-ku);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--teal);
+      direction: rtl;
+      text-align: right;
+      line-height: 1.65;
+      margin: 2px 0 6px;
+      padding: 6px 10px;
+      background: var(--teal-soft);
+      border-radius: 9px;
+    }
+    .bubble-note {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin: 0 0 9px;
+    }
+    .bubble-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .bubble-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: background 140ms var(--ease), transform 110ms var(--ease);
+    }
+    .bubble-btn:active { transform: scale(0.97); }
+    .bubble-btn.listen {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-ink);
+    }
+    .bubble-btn.listen:hover { background: var(--amber-bg); }
+    .bubble-btn.here {
+      background: var(--teal);
+      color: #FFFBF2;
+    }
+    .bubble-btn.here:hover { background: var(--teal-hover); }
+
+    /* FIXED BOTTOM AUDIO BAR */
+    .audio-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 251, 242, 0.96);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--paper-rule-strong);
+      box-shadow: 0 -8px 26px rgba(45, 36, 22, 0.10);
+      padding: 8px max(12px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right));
+    }
+    .audio-bar[hidden] { display: none; }
+    .audio-inner {
+      max-width: 794px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .play-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--teal);
+      color: #FFFBF2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(15, 107, 107, 0.34);
+      transition: background 150ms var(--ease), transform 110ms var(--ease);
+    }
+    .play-btn:hover { background: var(--teal-hover); }
+    .play-btn:active { transform: scale(0.95); }
+    .stop-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--paper-rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stop-btn:hover:not(:disabled) { background: var(--paper-soft); color: var(--teal); }
+    .stop-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .progress-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .progress-track-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scrub-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 20px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+    .scrub-input::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(to right, var(--teal) 0%, var(--teal) var(--pct, 0%), #E4D7C0 var(--pct, 0%), #E4D7C0 100%);
+    }
+    .scrub-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFBF2;
+      border: 2.5px solid var(--teal);
+      margin-top: -5px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+    .scrub-input::-moz-range-track {
+      height: 6px;
+      border-radius: 99px;
+      background: #E4D7C0;
+    }
+    .scrub-input::-moz-range-progress {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--teal);
+    }
+    .scrub-input::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFBF2;
+      border: 2.5px solid var(--teal);
+    }
+    .progress-labels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      gap: 6px;
+    }
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--paper-soft);
+      border: 1px solid var(--paper-rule);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .speed-pill {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 8px;
+      min-height: 32px;
+      border-radius: 7px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background 130ms var(--ease), color 130ms var(--ease);
+    }
+    .speed-pill:hover { color: var(--ink); }
+    .speed-pill[aria-pressed="true"] {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+
+    /* STATUS TOAST */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: calc(var(--top-h) + env(safe-area-inset-top) + 10px);
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 90;
+      background: #231F1A;
+      color: #FFFBF2;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      max-width: min(92vw, 440px);
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .toast.is-open { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* PURE CSS CONFETTI */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 15px;
+      border-radius: 2px;
+      opacity: 0.95;
+      animation: confettiFall var(--dur, 2.4s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translate3d(var(--drift, 40px), 108vh, 0) rotate(var(--spin, 620deg)); opacity: 0; }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 720px) {
+      .story-grid { grid-template-columns: 1fr; gap: 14px; }
+      .library-hero { padding: 22px 16px 18px; }
+      .brand-sep, .brand-ku { display: none; }
+      .top-stars { display: none; }
+      .voice-label { display: none; }
+      .voice-btn { padding: 0 9px; }
+      .audio-inner { gap: 7px; }
+      .play-btn { width: 44px; height: 44px; }
+      .stop-btn { width: 36px; height: 36px; }
+      .speed-pill { padding: 5px 6px; font-size: 11px; min-height: 30px; }
+      .progress-labels .status-word { display: none; }
+      .story-prose { font-size: calc(18.5px * var(--story-scale)); line-height: 1.84; }
+    }
+    /* IN-APP INSTALL CTA & GUIDE MODAL */
+    .install-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .install-app-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--teal);
+      background: var(--teal);
+      color: #FFFBF2;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(15, 107, 107, 0.22);
+      transition: background 150ms var(--ease), transform 110ms var(--ease);
+    }
+    .install-app-btn:hover { background: var(--teal-hover); }
+    .install-app-btn:active { transform: scale(0.97); }
+    .install-app-btn.secondary {
+      background: var(--paper-soft);
+      border-color: var(--teal-border);
+      color: var(--teal);
+      box-shadow: none;
+    }
+    .install-app-btn.secondary:hover { background: var(--teal-soft); }
+    .install-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(35, 31, 26, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .install-modal-backdrop[hidden] { display: none; }
+    .install-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--paper);
+      border: 1px solid var(--paper-rule-strong);
+      border-radius: 16px;
+      padding: 22px 20px 18px;
+      box-shadow: var(--shadow-pop);
+      animation: popIn 160ms var(--ease);
+    }
+    .install-modal h3 {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 6px;
+    }
+    .install-modal .im-ku {
+      font-family: var(--font-ku);
+      font-size: 17px;
+      color: var(--teal);
+      font-weight: 700;
+      direction: rtl;
+      text-align: right;
+      margin: 0 0 12px;
+    }
+    .install-modal ol {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+    .install-modal ol strong { color: var(--ink); }
+    .install-modal-note {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      background: var(--paper-soft);
+      border: 1px solid var(--paper-rule);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin: 0 0 14px;
+      line-height: 1.48;
+    }
+    .install-modal-close {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--teal);
+      color: #FFFBF2;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .install-modal-close:hover { background: var(--teal-hover); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .confetti-layer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="StoryBuddy home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <line x1="9" y1="8" x2="16" y2="8"></line>
+            <line x1="9" y1="12" x2="14" y2="12"></line>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-en">StoryBuddy</span>
+          <span class="brand-sep" aria-hidden="true">·</span>
+          <span class="brand-ku" lang="ckb">چیرۆکخانە</span>
+        </span>
+      </button>
+
+      <div class="top-actions">
+        <span class="top-stars tabular" id="topStars" title="Total stars earned"><span class="star-glyph" aria-hidden="true">★</span><span id="totalStarsCount">0</span>/32</span>
+        <button type="button" class="voice-btn" id="testVoiceBtn" aria-label="Test voice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span class="voice-label">Test Voice</span>
+        </button>
+        <div class="size-group" role="group" aria-label="Text size">
+          <button type="button" class="size-btn" id="fontDecBtn" aria-label="Smaller text">A-</button>
+          <button type="button" class="size-btn" id="fontIncBtn" aria-label="Larger text">A+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap" id="appMain">
+    <section id="libraryView" aria-label="Story library"></section>
+    <section id="readerView" aria-label="Story reader" hidden></section>
+  </main>
+
+  <div class="audio-bar" id="audioBar" hidden role="region" aria-label="Audio narration controls">
+    <div class="audio-inner">
+      <button type="button" class="play-btn" id="playPauseBtn" aria-label="Play story">
+        <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+        <svg id="pauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" hidden aria-hidden="true">
+          <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+          <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+        </svg>
+      </button>
+      <button type="button" class="stop-btn" id="stopBtn" aria-label="Stop narration" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+        </svg>
+      </button>
+      <div class="progress-wrap">
+        <div class="progress-track-row">
+          <input type="range" id="progressScrub" class="scrub-input" min="0" max="100" value="0" aria-label="Story reading progress" />
+        </div>
+        <div class="progress-labels tabular">
+          <span id="progressCount">Word 0 / 0</span>
+          <span class="status-word" id="audioStatusLabel">Ready to read</span>
+        </div>
+      </div>
+      <div class="speed-group" role="group" aria-label="Reading speed">
+        <button type="button" class="speed-pill" data-rate="0.7" aria-pressed="false">0.7×</button>
+        <button type="button" class="speed-pill" data-rate="1" aria-pressed="true">1×</button>
+        <button type="button" class="speed-pill" data-rate="1.2" aria-pressed="false">1.2×</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="word-bubble" id="wordBubble" role="dialog" aria-label="Word translation" hidden>
+    <div class="bubble-arrow" id="bubbleArrow" aria-hidden="true"></div>
+    <div class="bubble-top">
+      <div class="bubble-en" id="bubbleWord">word</div>
+      <button type="button" class="bubble-close" id="bubbleCloseBtn" aria-label="Close translation">×</button>
+    </div>
+    <div class="bubble-ku" id="bubbleKu" lang="ckb" dir="rtl"></div>
+    <p class="bubble-note" id="bubbleNote" hidden></p>
+    <div class="bubble-actions">
+      <button type="button" class="bubble-btn listen" id="bubbleListenBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span>Listen again</span>
+      </button>
+      <button type="button" class="bubble-btn here" id="bubbleHereBtn">
+        <span aria-hidden="true">▶</span>
+        <span>Here</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="statusToast" role="status" aria-live="polite"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <div class="install-modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" hidden>
+    <div class="install-modal">
+      <h3 id="installModalTitle">Install StoryBuddy on your phone</h3>
+      <p class="im-ku" lang="ckb">چیرۆکخانە بخەرە سەر شاشەی مۆبایلەکەت</p>
+      <ol id="installStepsList">
+        <li>On <strong>Android Chrome</strong>: tap the <strong>⋮ menu</strong>, then tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+        <li>On <strong>iPhone Safari</strong>: tap the <strong>Share</strong> icon, then tap <strong>Add to Home Screen</strong>.</li>
+      </ol>
+      <p class="install-modal-note">It opens full-screen with its own icon and saves all 8 stories and quizzes completely offline — no app store needed.</p>
+      <button type="button" class="install-modal-close" id="installModalCloseBtn">Got it</button>
+    </div>
+  </div>
+  <script>
+  (function () {
+    "use strict";
+
+    /* ===== INLINE SVG STORYBOOK ILLUSTRATIONS ===== */
+    const ILLUSTRATIONS = {
+      sun_wind: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Sun and the Wind illustration">
+        <defs>
+          <linearGradient id="swSky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#D7ECEB"/>
+            <stop offset="52%" stop-color="#FBF1D7"/>
+            <stop offset="100%" stop-color="#FDE2A7"/>
+          </linearGradient>
+          <radialGradient id="swSunGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFF2B2" stop-opacity="0.95"/>
+            <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="360" fill="url(#swSky)"/>
+        <circle cx="485" cy="96" r="108" fill="url(#swSunGlow)"/>
+        <g stroke="#F59E0B" stroke-width="5" stroke-linecap="round" opacity="0.8">
+          <line x1="485" y1="22" x2="485" y2="40"/>
+          <line x1="485" y1="152" x2="485" y2="170"/>
+          <line x1="411" y1="96" x2="429" y2="96"/>
+          <line x1="541" y1="96" x2="559" y2="96"/>
+          <line x1="433" y1="44" x2="446" y2="57"/>
+          <line x1="524" y1="135" x2="537" y2="148"/>
+          <line x1="433" y1="148" x2="446" y2="135"/>
+          <line x1="524" y1="57" x2="537" y2="44"/>
+        </g>
+        <circle cx="485" cy="96" r="42" fill="#FBBF24" stroke="#D97706" stroke-width="3"/>
+        <circle cx="472" cy="89" r="3.8" fill="#78350F"/>
+        <circle cx="498" cy="89" r="3.8" fill="#78350F"/>
+        <path d="M472 106 Q485 118 498 106" fill="none" stroke="#78350F" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M58 112 C90 88, 134 86, 158 108 C178 96, 206 108, 204 130 C202 150, 178 158, 148 158 L74 158 C50 158, 42 132, 58 112 Z" fill="#E8F4F3" stroke="#7AB3B0" stroke-width="3"/>
+        <circle cx="144" cy="126" r="3.2" fill="#0F6B6B"/>
+        <circle cx="164" cy="126" r="3.2" fill="#0F6B6B"/>
+        <path d="M174 138 Q190 134 198 140" fill="none" stroke="#0F6B6B" stroke-width="3" stroke-linecap="round"/>
+        <g fill="none" stroke="#0F6B6B" stroke-width="4" stroke-linecap="round" opacity="0.72">
+          <path d="M210 136 Q268 122 318 150 T400 138"/>
+          <path d="M204 154 Q256 168 308 152"/>
+          <path d="M196 176 Q254 196 292 178"/>
+        </g>
+        <path d="M0 248 Q160 202 320 246 T640 232 L640 360 L0 360 Z" fill="#C9D8B6"/>
+        <path d="M0 282 Q180 238 360 286 T640 264 L640 360 L0 360 Z" fill="#8FB07E"/>
+        <path d="M140 360 C210 310, 290 295, 360 278 C430 262, 510 274, 610 360 Z" fill="#E6D6B8"/>
+        <g transform="translate(302,192)">
+          <ellipse cx="26" cy="96" rx="22" ry="6" fill="#4A5D41" opacity="0.35"/>
+          <path d="M12 42 Q26 30 40 42 L48 92 Q26 98 4 92 Z" fill="#0F6B6B" stroke="#0B4F4F" stroke-width="2.5"/>
+          <path d="M14 48 Q-12 58 -24 72 Q-4 76 14 66 Z" fill="#168080" opacity="0.9"/>
+          <path d="M12 52 Q26 62 40 50" fill="none" stroke="#FBBF24" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="26" cy="24" r="14" fill="#F2C8A0" stroke="#7A4F2B" stroke-width="2"/>
+          <path d="M12 20 Q26 4 40 20 Z" fill="#92400E"/>
+          <rect x="7" y="18" width="38" height="5" rx="2.5" fill="#78350F"/>
+          <path d="M36 46 Q46 58 28 60" fill="none" stroke="#F2C8A0" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <g fill="#5C824F">
+          <ellipse cx="96" cy="244" rx="22" ry="28"/><rect x="92" y="266" width="8" height="22" fill="#7A5638"/>
+          <ellipse cx="566" cy="236" rx="26" ry="34"/><rect x="562" y="264" width="8" height="24" fill="#7A5638"/>
+        </g>
+      </svg>`,
+
+      red_hen: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Little Red Hen illustration">
+        <rect width="640" height="360" fill="#FBF0D9"/>
+        <circle cx="520" cy="86" r="46" fill="#FDE68A" opacity="0.9"/>
+        <path d="M0 226 Q180 184 360 224 T640 212 L640 360 L0 360 Z" fill="#D5DEC1"/>
+        <path d="M0 264 Q200 228 420 268 T640 254 L640 360 L0 360 Z" fill="#B6C696"/>
+        <g transform="translate(64,126)">
+          <polygon points="0,78 78,16 156,78" fill="#8C3D2B" stroke="#5E271A" stroke-width="3"/>
+          <rect x="16" y="78" width="124" height="92" fill="#E9DFC9" stroke="#7A654A" stroke-width="2.5"/>
+          <rect x="56" y="106" width="44" height="64" rx="4" fill="#7A5236"/>
+          <rect x="30" y="96" width="18" height="22" rx="2" fill="#FDE68A" stroke="#7A5236" stroke-width="2"/>
+          <rect x="108" y="96" width="18" height="22" rx="2" fill="#FDE68A" stroke="#7A5236" stroke-width="2"/>
+          <rect x="112" y="24" width="18" height="32" fill="#7A5236"/>
+          <path d="M122 18 Q132 0 144 4 Q152 -12 164 -6" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+        </g>
+        <g stroke="#D99B26" stroke-width="3.5" fill="#F5C443">
+          <path d="M446 312 Q448 258 432 214" fill="none"/><ellipse cx="430" cy="216" rx="6" ry="12" transform="rotate(-18 430 216)"/>
+          <path d="M472 316 Q476 252 468 202" fill="none"/><ellipse cx="468" cy="204" rx="6" ry="13" transform="rotate(-6 468 204)"/>
+          <path d="M498 318 Q506 258 514 208" fill="none"/><ellipse cx="514" cy="210" rx="6" ry="13" transform="rotate(14 514 210)"/>
+          <path d="M524 316 Q536 266 552 222" fill="none"/><ellipse cx="552" cy="224" rx="6" ry="12" transform="rotate(24 552 224)"/>
+          <path d="M548 318 Q562 272 584 238" fill="none"/><ellipse cx="584" cy="240" rx="6" ry="12" transform="rotate(30 584 240)"/>
+        </g>
+        <g transform="translate(274,174)">
+          <ellipse cx="64" cy="134" rx="54" ry="10" fill="#6E7C53" opacity="0.35"/>
+          <path d="M18 82 Q-8 56 10 38 Q30 48 36 74 Z" fill="#A93424"/>
+          <ellipse cx="64" cy="86" rx="46" ry="38" fill="#C84630" stroke="#7F2618" stroke-width="2.5"/>
+          <path d="M42 84 Q72 64 90 92 Q68 112 42 98 Z" fill="#E06244"/>
+          <circle cx="96" cy="48" r="24" fill="#C84630" stroke="#7F2618" stroke-width="2.5"/>
+          <path d="M84 28 Q92 8 102 22 Q110 10 116 28 Z" fill="#E11D48"/>
+          <polygon points="118,44 138,52 118,60" fill="#F59E0B"/>
+          <circle cx="104" cy="44" r="3.6" fill="#231F1A"/>
+          <line x1="56" y1="120" x2="54" y2="136" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>
+          <line x1="78" y1="120" x2="82" y2="136" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(178,258)">
+          <ellipse cx="44" cy="40" rx="44" ry="20" fill="#D98B38" stroke="#8C4F19" stroke-width="2.5"/>
+          <path d="M12 34 Q44 6 76 34" fill="#E7A652" stroke="#8C4F19" stroke-width="2.5"/>
+          <path d="M26 26 Q32 34 38 26 M48 24 Q54 32 60 24" stroke="#8C4F19" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M30 8 Q26 -8 34 -18 M48 6 Q44 -10 52 -20 M64 10 Q60 -4 68 -14" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+        </g>
+      </svg>`,
+
+      lion_mouse: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Lion and the Mouse illustration">
+        <rect width="640" height="360" fill="#F6E9CE"/>
+        <circle cx="126" cy="96" r="56" fill="#FCD34D" opacity="0.72"/>
+        <path d="M0 240 Q180 202 360 238 T640 218 L640 360 L0 360 Z" fill="#C9D09D"/>
+        <path d="M0 278 Q210 242 440 282 T640 264 L640 360 L0 360 Z" fill="#9BB06E"/>
+        <g transform="translate(186,120)">
+          <ellipse cx="144" cy="176" rx="120" ry="18" fill="#5D6F3D" opacity="0.32"/>
+          <path d="M170 116 Q246 88 262 152 Q274 190 220 184 L126 178 Q88 172 98 122 Z" fill="#DDA03A" stroke="#8A5714" stroke-width="3"/>
+          <path d="M254 148 Q296 142 308 118" fill="none" stroke="#B6791E" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="312" cy="112" r="10" fill="#8A5714"/>
+          <circle cx="116" cy="108" r="66" fill="#A96018" stroke="#6F3C0C" stroke-width="3"/>
+          <circle cx="116" cy="108" r="46" fill="#E6AD47" stroke="#8A5714" stroke-width="2.5"/>
+          <circle cx="88" cy="70" r="14" fill="#E6AD47" stroke="#8A5714" stroke-width="2.5"/>
+          <circle cx="144" cy="70" r="14" fill="#E6AD47" stroke="#8A5714" stroke-width="2.5"/>
+          <circle cx="100" cy="100" r="4.5" fill="#231F1A"/>
+          <circle cx="132" cy="100" r="4.5" fill="#231F1A"/>
+          <polygon points="108,116 124,116 116,126" fill="#6F3C0C"/>
+          <path d="M104 134 Q116 144 128 134" fill="none" stroke="#6F3C0C" stroke-width="3" stroke-linecap="round"/>
+          <g fill="none" stroke="#6B4E2E" stroke-width="4" opacity="0.72">
+            <path d="M40 86 Q128 46 218 96"/>
+            <path d="M48 130 Q140 88 232 142"/>
+            <path d="M62 168 Q154 130 242 174"/>
+            <path d="M98 48 L128 184"/>
+            <path d="M158 58 L184 184"/>
+          </g>
+        </g>
+        <g transform="translate(454,234)">
+          <ellipse cx="42" cy="60" rx="34" ry="8" fill="#5D6F3D" opacity="0.3"/>
+          <path d="M72 44 Q110 38 118 22" fill="none" stroke="#D19A91" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="46" cy="40" rx="28" ry="18" fill="#9E968A" stroke="#5A534A" stroke-width="2.5"/>
+          <circle cx="24" cy="24" r="11" fill="#9E968A" stroke="#5A534A" stroke-width="2.5"/>
+          <circle cx="24" cy="24" r="6" fill="#E6B8AF"/>
+          <circle cx="42" cy="22" r="10" fill="#9E968A" stroke="#5A534A" stroke-width="2.5"/>
+          <circle cx="42" cy="22" r="5" fill="#E6B8AF"/>
+          <circle cx="22" cy="37" r="3" fill="#231F1A"/>
+          <circle cx="14" cy="42" r="3.5" fill="#D17A70"/>
+        </g>
+      </svg>`,
+
+      fox_crow: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Fox and the Crow illustration">
+        <defs>
+          <linearGradient id="fcSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#CBE4E3"/>
+            <stop offset="100%" stop-color="#F7EAD0"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="360" fill="url(#fcSky)"/>
+        <path d="M0 280 Q220 248 440 280 T640 264 L640 360 L0 360 Z" fill="#9CB380"/>
+        <rect x="442" y="0" width="54" height="316" fill="#6F4B2C"/>
+        <path d="M448 118 Q350 96 244 128 Q196 142 152 128" fill="none" stroke="#6F4B2C" stroke-width="20" stroke-linecap="round"/>
+        <circle cx="470" cy="44" r="82" fill="#4E7B64"/>
+        <circle cx="386" cy="56" r="56" fill="#5E9174"/>
+        <circle cx="546" cy="64" r="64" fill="#3F6652"/>
+        <g transform="translate(248,54)">
+          <path d="M18 44 L-12 68 L6 74 L28 54 Z" fill="#21242B"/>
+          <ellipse cx="44" cy="42" rx="28" ry="18" fill="#2B303A" stroke="#15181E" stroke-width="2"/>
+          <circle cx="64" cy="24" r="14" fill="#2B303A"/>
+          <circle cx="68" cy="21" r="2.8" fill="#FFFBF2"/>
+          <polygon points="75,20 100,26 76,33" fill="#4B5563"/>
+          <polygon points="88,28 112,34 94,54" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+          <circle cx="96" cy="41" r="2.2" fill="#D97706"/>
+          <circle cx="102" cy="35" r="1.8" fill="#D97706"/>
+        </g>
+        <g transform="translate(154,196)">
+          <ellipse cx="86" cy="126" rx="70" ry="10" fill="#5A6E43" opacity="0.32"/>
+          <path d="M36 96 Q-20 82 -14 38 Q12 46 34 74 Z" fill="#D96226" stroke="#8C370E" stroke-width="2.5"/>
+          <path d="M-14 38 Q-2 54 14 58 L2 40 Z" fill="#FFFBF2"/>
+          <ellipse cx="76" cy="84" rx="46" ry="34" fill="#E16B2D" stroke="#8C370E" stroke-width="2.5"/>
+          <path d="M106 86 Q128 84 128 112 Q108 118 96 106 Z" fill="#FFF5E6"/>
+          <circle cx="122" cy="48" r="26" fill="#E16B2D" stroke="#8C370E" stroke-width="2.5"/>
+          <polygon points="104,32 108,8 122,26" fill="#E16B2D" stroke="#8C370E" stroke-width="2"/>
+          <polygon points="128,28 144,6 146,34" fill="#E16B2D" stroke="#8C370E" stroke-width="2"/>
+          <path d="M126 48 L158 40 L138 64 Q124 66 126 48 Z" fill="#FFF5E6"/>
+          <circle cx="156" cy="41" r="4" fill="#231F1A"/>
+          <circle cx="132" cy="42" r="3.4" fill="#231F1A"/>
+          <line x1="68" y1="114" x2="66" y2="128" stroke="#8C370E" stroke-width="6" stroke-linecap="round"/>
+          <line x1="94" y1="114" x2="96" y2="128" stroke="#8C370E" stroke-width="6" stroke-linecap="round"/>
+        </g>
+      </svg>`,
+
+      tortoise_hare: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Tortoise and the Hare illustration">
+        <rect width="640" height="360" fill="#E4F1EC"/>
+        <path d="M0 218 Q180 174 360 216 T640 198 L640 360 L0 360 Z" fill="#BCD19C"/>
+        <path d="M0 264 L640 242 L640 360 L0 360 Z" fill="#E7D8B9"/>
+        <line x1="0" y1="264" x2="640" y2="242" stroke="#CBB792" stroke-width="4" stroke-dasharray="16 12"/>
+        <g transform="translate(534,116)">
+          <rect x="0" y="0" width="8" height="176" fill="#7A5236"/>
+          <rect x="8" y="8" width="54" height="36" fill="#FFFBF2" stroke="#231F1A" stroke-width="2"/>
+          <rect x="8" y="8" width="18" height="12" fill="#231F1A"/><rect x="44" y="8" width="18" height="12" fill="#231F1A"/>
+          <rect x="26" y="20" width="18" height="12" fill="#231F1A"/>
+          <rect x="8" y="32" width="18" height="12" fill="#231F1A"/><rect x="44" y="32" width="18" height="12" fill="#231F1A"/>
+        </g>
+        <g transform="translate(86,52)">
+          <rect x="74" y="96" width="24" height="94" fill="#6F4B2C"/>
+          <circle cx="86" cy="76" r="56" fill="#528258"/>
+          <circle cx="44" cy="88" r="38" fill="#639667"/>
+          <circle cx="126" cy="88" r="40" fill="#46724C"/>
+        </g>
+        <g transform="translate(118,196)">
+          <ellipse cx="66" cy="48" rx="56" ry="9" fill="#5C6C44" opacity="0.28"/>
+          <ellipse cx="62" cy="34" rx="46" ry="20" fill="#D5C5AF" stroke="#7D6C57" stroke-width="2.5"/>
+          <circle cx="96" cy="24" r="18" fill="#D5C5AF" stroke="#7D6C57" stroke-width="2.5"/>
+          <ellipse cx="86" cy="6" rx="7" ry="18" transform="rotate(-38 86 6)" fill="#D5C5AF" stroke="#7D6C57" stroke-width="2"/>
+          <path d="M98 22 Q104 26 108 22" fill="none" stroke="#3D342A" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="16" cy="36" r="10" fill="#FFFBF2"/>
+          <text x="116" y="4" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#0F6B6B">Z</text>
+          <text x="128" y="-12" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#0F6B6B">z</text>
+        </g>
+        <g transform="translate(342,216)">
+          <ellipse cx="64" cy="82" rx="56" ry="9" fill="#8C7B5C" opacity="0.32"/>
+          <path d="M20 56 Q62 -4 106 56 Z" fill="#0F6B6B" stroke="#084444" stroke-width="3"/>
+          <path d="M40 34 Q62 22 86 34 M34 52 Q62 36 92 52" fill="none" stroke="#78C2BE" stroke-width="2.5"/>
+          <rect x="18" y="54" width="90" height="12" rx="6" fill="#A16207"/>
+          <path d="M98 52 Q128 38 134 54 Q138 66 112 68 Z" fill="#6E9960" stroke="#3F6035" stroke-width="2.5"/>
+          <circle cx="122" cy="52" r="3" fill="#231F1A"/>
+          <rect x="30" y="64" width="18" height="18" rx="6" fill="#6E9960" stroke="#3F6035" stroke-width="2"/>
+          <rect x="80" y="64" width="18" height="18" rx="6" fill="#6E9960" stroke="#3F6035" stroke-width="2"/>
+        </g>
+      </svg>`,
+
+      ant_grasshopper: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Ant and the Grasshopper illustration">
+        <rect width="640" height="360" fill="#FBEFD7"/>
+        <path d="M0 248 Q160 210 340 248 T640 226 L640 360 L0 360 Z" fill="#E3CE8E"/>
+        <path d="M0 286 Q210 250 420 286 T640 272 L640 360 L0 360 Z" fill="#C4B26C"/>
+        <path d="M22 316 Q116 208 220 316 Z" fill="#9E7349" stroke="#68472A" stroke-width="2.5"/>
+        <ellipse cx="122" cy="306" rx="22" ry="12" fill="#4A321D"/>
+        <g transform="translate(216,250)">
+          <ellipse cx="22" cy="24" rx="14" ry="10" fill="#78350F"/>
+          <ellipse cx="44" cy="26" rx="11" ry="8" fill="#92400E"/>
+          <circle cx="62" cy="22" r="9" fill="#78350F"/>
+          <circle cx="65" cy="19" r="2.2" fill="#FFFBF2"/>
+          <path d="M62 14 Q70 2 76 6 M66 14 Q78 6 82 14" fill="none" stroke="#451A03" stroke-width="2"/>
+          <ellipse cx="44" cy="4" rx="16" ry="8" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+          <path d="M36 4 L52 4" stroke="#B45309" stroke-width="1.5"/>
+          <path d="M26 32 L22 48 M44 32 L42 48 M56 30 L62 46" stroke="#451A03" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(132,262) scale(0.76)">
+          <ellipse cx="22" cy="24" rx="14" ry="10" fill="#78350F"/>
+          <ellipse cx="44" cy="26" rx="11" ry="8" fill="#92400E"/>
+          <circle cx="62" cy="22" r="9" fill="#78350F"/>
+          <ellipse cx="44" cy="4" rx="16" ry="8" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+          <path d="M26 32 L22 48 M44 32 L42 48 M56 30 L62 46" stroke="#451A03" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(402,158)">
+          <ellipse cx="80" cy="128" rx="64" ry="10" fill="#7F703A" opacity="0.3"/>
+          <path d="M30 82 L64 42 L86 92" fill="none" stroke="#3F7A48" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="76" cy="96" rx="46" ry="16" transform="rotate(-14 76 96)" fill="#5CA35A" stroke="#2F6636" stroke-width="2.5"/>
+          <circle cx="118" cy="70" r="16" fill="#5CA35A" stroke="#2F6636" stroke-width="2.5"/>
+          <circle cx="124" cy="66" r="3" fill="#231F1A"/>
+          <path d="M122 54 Q138 30 156 36 M114 54 Q122 24 138 22" fill="none" stroke="#2F6636" stroke-width="2.4"/>
+          <ellipse cx="116" cy="98" rx="22" ry="12" transform="rotate(-24 116 98)" fill="#C26D2E" stroke="#78350F" stroke-width="2"/>
+          <line x1="92" y1="88" x2="146" y2="108" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
+          <text x="150" y="54" font-family="Georgia,serif" font-size="24" fill="#0F6B6B">♪</text>
+          <text x="172" y="34" font-family="Georgia,serif" font-size="18" fill="#D97706">♫</text>
+        </g>
+        <g fill="#D97706" opacity="0.82">
+          <ellipse cx="326" cy="84" rx="10" ry="5" transform="rotate(30 326 84)"/>
+          <ellipse cx="520" cy="112" rx="12" ry="6" transform="rotate(-28 520 112)"/>
+          <ellipse cx="468" cy="62" rx="9" ry="5" transform="rotate(14 468 62)"/>
+        </g>
+      </svg>`,
+
+      boy_wolf: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Boy Who Cried Wolf illustration">
+        <defs>
+          <linearGradient id="bwSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#A8C9CA"/>
+            <stop offset="68%" stop-color="#F2DFBE"/>
+            <stop offset="100%" stop-color="#F7C99E"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="360" fill="url(#bwSky)"/>
+        <path d="M0 202 Q180 156 360 198 T640 166 L640 360 L0 360 Z" fill="#9BB08D"/>
+        <path d="M0 250 Q210 204 420 254 T640 232 L640 360 L0 360 Z" fill="#76956A"/>
+        <g fill="#3E5C4E">
+          <polygon points="484,218 518,128 552,218"/>
+          <polygon points="532,222 574,112 616,222"/>
+          <polygon points="434,218 462,148 490,218"/>
+        </g>
+        <g transform="translate(494,200)">
+          <ellipse cx="32" cy="34" rx="26" ry="16" fill="#464A52"/>
+          <circle cx="14" cy="24" r="13" fill="#464A52"/>
+          <polygon points="4,16 6,2 16,12" fill="#464A52"/>
+          <polygon points="14,14 22,0 26,14" fill="#464A52"/>
+          <circle cx="10" cy="22" r="2.6" fill="#FBBF24"/>
+          <path d="M56 32 Q74 26 80 12" stroke="#464A52" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(154,234)">
+          <ellipse cx="44" cy="28" rx="34" ry="22" fill="#FFFBF2" stroke="#CBBBA0" stroke-width="2"/>
+          <circle cx="14" cy="24" r="12" fill="#4B443B"/>
+          <rect x="26" y="46" width="6" height="16" fill="#4B443B"/><rect x="56" y="46" width="6" height="16" fill="#4B443B"/>
+        </g>
+        <g transform="translate(262,254) scale(0.84)">
+          <ellipse cx="44" cy="28" rx="34" ry="22" fill="#FFFBF2" stroke="#CBBBA0" stroke-width="2"/>
+          <circle cx="72" cy="24" r="12" fill="#4B443B"/>
+          <rect x="26" y="46" width="6" height="16" fill="#4B443B"/><rect x="56" y="46" width="6" height="16" fill="#4B443B"/>
+        </g>
+        <g transform="translate(216,136)">
+          <rect x="24" y="88" width="12" height="32" rx="4" fill="#7A5236"/>
+          <rect x="44" y="88" width="12" height="32" rx="4" fill="#7A5236"/>
+          <path d="M18 46 Q40 36 62 46 L64 94 L16 94 Z" fill="#0F6B6B" stroke="#084848" stroke-width="2"/>
+          <circle cx="40" cy="26" r="16" fill="#F2C8A0" stroke="#7A4F2B" stroke-width="2"/>
+          <path d="M24 22 Q40 4 56 22 Z" fill="#6F4423"/>
+          <path d="M18 52 L-8 22" stroke="#F2C8A0" stroke-width="8" stroke-linecap="round"/>
+          <path d="M62 52 L88 18" stroke="#F2C8A0" stroke-width="8" stroke-linecap="round"/>
+          <line x1="92" y1="2" x2="96" y2="122" stroke="#7A4F2B" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M88 4 Q96 -14 108 0" fill="none" stroke="#7A4F2B" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="40" cy="34" rx="5" ry="4" fill="#9A3412"/>
+        </g>
+      </svg>`,
+
+      town_country: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Town Mouse and the Country Mouse illustration">
+        <rect x="0" y="0" width="320" height="360" fill="#EDF3E2"/>
+        <rect x="320" y="0" width="320" height="360" fill="#29484A"/>
+        <line x1="320" y1="0" x2="320" y2="360" stroke="#D9B98B" stroke-width="6"/>
+        <circle cx="96" cy="82" r="34" fill="#FDE68A"/>
+        <path d="M0 242 Q120 202 320 238 L320 360 L0 360 Z" fill="#9BB575"/>
+        <g transform="translate(86,216)">
+          <ellipse cx="42" cy="70" rx="34" ry="8" fill="#5D7440" opacity="0.3"/>
+          <ellipse cx="42" cy="48" rx="30" ry="20" fill="#A59B8D" stroke="#5A5349" stroke-width="2.5"/>
+          <circle cx="24" cy="28" r="11" fill="#A59B8D" stroke="#5A5349" stroke-width="2.5"/>
+          <circle cx="48" cy="28" r="11" fill="#A59B8D" stroke="#5A5349" stroke-width="2.5"/>
+          <circle cx="62" cy="44" r="3.2" fill="#231F1A"/>
+          <path d="M12 52 Q-18 48 -24 32" fill="none" stroke="#D19A91" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(182,256)">
+          <ellipse cx="36" cy="20" rx="34" ry="12" fill="#9E6A3A" stroke="#6E441F" stroke-width="2"/>
+          <ellipse cx="36" cy="18" rx="26" ry="7" fill="#F2CA52"/>
+        </g>
+        <circle cx="480" cy="76" r="48" fill="#FBBF24" opacity="0.22"/>
+        <circle cx="480" cy="76" r="22" fill="#FDE68A"/>
+        <rect x="476" y="0" width="8" height="56" fill="#182C2E"/>
+        <rect x="366" y="232" width="232" height="14" rx="4" fill="#8C5A32"/>
+        <rect x="394" y="246" width="14" height="82" fill="#6E441F"/>
+        <rect x="556" y="246" width="14" height="82" fill="#6E441F"/>
+        <polygon points="396,232 454,232 430,192" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+        <ellipse cx="524" cy="222" rx="32" ry="12" fill="#E8E1D3" stroke="#9E968A" stroke-width="2"/>
+        <path d="M500 218 Q524 186 548 218 Z" fill="#C84630"/>
+        <g transform="translate(454,174)">
+          <ellipse cx="34" cy="40" rx="26" ry="18" fill="#8C857A" stroke="#4D4841" stroke-width="2"/>
+          <circle cx="20" cy="22" r="10" fill="#8C857A" stroke="#4D4841" stroke-width="2"/>
+          <circle cx="40" cy="22" r="10" fill="#8C857A" stroke="#4D4841" stroke-width="2"/>
+          <rect x="20" y="6" width="20" height="14" rx="2" fill="#231F1A"/>
+          <rect x="14" y="18" width="32" height="4" rx="2" fill="#231F1A"/>
+          <circle cx="16" cy="36" r="3" fill="#231F1A"/>
+        </g>
+        <g fill="#FBBF24" opacity="0.65">
+          <circle cx="386" cy="112" r="3"/><circle cx="584" cy="138" r="3"/><circle cx="542" cy="84" r="2.2"/>
+        </g>
+      </svg>`
+    };
+    /* ===== LEVELS & 8 CLASSIC FABLES ===== */
+    const LEVELS = [
+      { id: 1, key: "L1", name: "Super Easy", ku: "زۆر ئاسان", hint: "Short sentences · core words" },
+      { id: 2, key: "L2", name: "Easy", ku: "ئاسان", hint: "Dialogue · everyday verbs" },
+      { id: 3, key: "L3", name: "Medium", ku: "مامناوەند", hint: "Richer scenes · deeper morals" },
+      { id: 4, key: "L4", name: "Hard", ku: "سەخت", hint: "Expressive vocabulary · twists" }
+    ];
+
+    const STORIES = [
+      {
+        id: "sun_wind",
+        level: 1,
+        title: "The Sun and the Wind",
+        titleKu: "خۆر و با",
+        teaser: "Who is stronger: a roaring wind or a quiet, warm smile?",
+        paragraphs: [
+          "One bright morning, the Sun and the Wind argued about who was stronger.",
+          "Below them, a traveler walked down a country road wearing a thick wool coat.",
+          "\"Watch me,\" boasted the Wind. \"I will pull that coat right off his back!\"",
+          "The Wind blew hard and cold. Whoosh! The trees bent, and dust flew across the lane.",
+          "But the traveler only shivered. He held his coat tighter and buttoned it up to his chin.",
+          "The Wind puffed and puffed until he was tired, then gave up.",
+          "Next, the Sun smiled gently. Warm golden rays fell on the road. Birds began to sing again.",
+          "Soon the traveler felt cozy and hot. He unbuttoned his coat and happily took it off.",
+          "The Wind hung his head. He learned that quiet kindness wins where loud force fails."
+        ],
+        moralEn: "Kindness and gentle warmth can achieve what force and anger cannot.",
+        moralKu: "نەرمونیانی و میهرەبانی دەتوانن ئەو شتە بەدەست بهێنن کە هێز و تووڕەیی ناتوانن.",
+        quiz: [
+          {
+            type: "Cause & Effect · هۆکار و ئەنجام",
+            q: "What happened right when the Wind blew harder and colder?",
+            hint: "بیربکەرەوە کاتێک با زۆر سارد بوو، گەشتیارەکە چی لە چاکەتەکەی کرد؟",
+            options: [
+              "The traveler took off his coat right away.",
+              "The traveler held his coat tighter around himself.",
+              "The traveler sat down and went to sleep.",
+              "The traveler ran back to his house."
+            ],
+            answer: 1,
+            explainEn: "Because the wind made him feel cold, the traveler protected himself by holding his coat tighter.",
+            explainKu: "چونکە با سەرمابوونی زیاد کرد، گەشتیارەکە چاکەتەکەی تووندتر بە خۆیەوە گرت."
+          },
+          {
+            type: "Motives · مەبەست",
+            q: "Why did the Wind start blowing so strongly at the traveler?",
+            hint: "با دەیویست چی بسەلمێنێت بۆ خۆر؟",
+            options: [
+              "He wanted to help the birds fly south.",
+              "He wanted to push the clouds away from the road.",
+              "He wanted to prove he was stronger than the Sun.",
+              "He wanted to cool the traveler down on a hot day."
+            ],
+            answer: 2,
+            explainEn: "The Wind boasted to win their argument about who was stronger.",
+            explainKu: "با شانازی بە هێزی خۆیەوە دەکرد و دەیویست بیسەلمێنێت لە خۆر بەهێزترە."
+          },
+          {
+            type: "Inference · دەرئەنجام",
+            q: "Why does the story say the Wind \"hung his head\" at the end?",
+            hint: "سەر شۆڕکردن نیشانەی چ هەستێکە؟",
+            options: [
+              "He was embarrassed and admitted the Sun was wiser.",
+              "He was looking for a lost coin on the road.",
+              "He was preparing to blow even harder next time.",
+              "He wanted to hide from the singing birds."
+            ],
+            answer: 0,
+            explainEn: "\"Hung his head\" shows he felt humble and ashamed after losing to gentle kindness.",
+            explainKu: "«سەری خۆی شۆڕ کرد» نیشانەی ئەوەیە هەستی بە شەرمەزاری کرد و دانی بە بردنەوەی خۆردا نا."
+          },
+          {
+            type: "Lesson · وانە",
+            q: "Which real-life action matches the lesson of this fable?",
+            hint: "کام ڕەفتارەی خوارەوە لە شێوازی خۆر دەچێت؟",
+            options: [
+              "Shouting loudly when a friend refuses to share.",
+              "Taking a toy away from your sister by force.",
+              "Asking calmly and kindly for a friend's help.",
+              "Giving up whenever something feels a little hard."
+            ],
+            answer: 2,
+            explainEn: "Just like the Sun used warmth instead of force, speaking kindly opens hearts better than shouting.",
+            explainKu: "هەروەک خۆر بە گەرمی و نەرمی سەرکەوت، داواکردنی بەڕێز و هێمن باشترە لە هاوار و هێز."
+          }
+        ]
+      },
+      {
+        id: "red_hen",
+        level: 1,
+        title: "The Little Red Hen",
+        titleKu: "مریشکە سوورە بچووکەکە",
+        teaser: "No one wanted to help bake the bread—until it smelled delicious!",
+        paragraphs: [
+          "Once upon a time, a Little Red Hen lived on a sunny farm with a lazy Cat, a sleepy Dog, and a noisy Duck.",
+          "One day, she found some tiny golden grains of wheat in the yard.",
+          "\"Who will help me plant this wheat?\" she asked. \"Not I!\" said the Cat. \"Not I!\" said the Dog. \"Not I!\" said the Duck.",
+          "\"Then I will do it myself,\" said the Little Red Hen. And she did.",
+          "When the wheat grew tall, she asked who would cut it, grind it into flour, and bake it into warm bread.",
+          "Each time, her three friends yawned and said, \"Not I!\" So the busy hen worked alone from morning until night.",
+          "At last, a sweet smell drifted from her oven. The loaf was golden and soft.",
+          "\"Now who will help me eat this bread?\" asked the hen. \"I will!\" shouted the Cat, the Dog, and the Duck together.",
+          "The Little Red Hen shook her head. \"Oh no! You did not help make it, so I will eat it myself!\""
+        ],
+        moralEn: "Hard work earns sweet rewards; if you want to share the prize, share the work.",
+        moralKu: "کاری قورس پاداشتی شیرین دەهێنێت؛ ئەگەر دەتەوێت لە ئەنجامەکەدا بەشدار بیت، لە کارەکەشدا یارمەتی بدە.",
+        quiz: [
+          {
+            type: "Cause & Effect · هۆکار و ئەنجام",
+            q: "Why did the Little Red Hen refuse to share the warm bread?",
+            hint: "بۆچی مریشکەکە نانی نەدایە پشیلە و سەگ و مراوییەکە؟",
+            options: [
+              "She forgot how to cut the loaf into slices.",
+              "The bread was burned and tasted bad.",
+              "Her friends had refused to help with any step of making it.",
+              "She had already promised the loaf to the farmer."
+            ],
+            answer: 2,
+            explainEn: "Because her friends skipped all the work, she decided they should not take the reward.",
+            explainKu: "چونکە هاوڕێکانی لە هیچ قۆناغێکی ئامادەکردنەکەدا یارمەتییان نەدا، مریشکەکە نانەکەی بۆ خۆی هێشتەوە."
+          },
+          {
+            type: "Motives · مەبەست",
+            q: "Why did the friends suddenly change from \"Not I!\" to \"I will!\" at the end?",
+            hint: "ئەو کاتەی بۆنی نانەکە هات، هاوڕێکان چیان دەوێت؟",
+            options: [
+              "They suddenly wanted to learn how to farm wheat.",
+              "They smelled the delicious bread and wanted the easy reward.",
+              "They felt sorry for leaving the hen alone all day.",
+              "They needed food to give to the tired hen."
+            ],
+            answer: 1,
+            explainEn: "They avoided the hard work but rushed back as soon as eating the tasty bread looked fun and easy.",
+            explainKu: "ئەوان لە کارەکە خۆیان دزییەوە، بەڵام کاتێک بۆنی نانە خۆشەکە هات، خێرا ویستیان بیخۆن."
+          },
+          {
+            type: "Inference · دەرئەنجام",
+            q: "What do you think the Cat, Dog, and Duck will probably do next time the hen asks for help?",
+            hint: "دوای ئەو وانەیە، جاری داهاتوو هاوڕێکان چۆن ڕەفتار دەکەن؟",
+            options: [
+              "They will sleep for an even longer time.",
+              "They will hide the wheat seeds in the barn.",
+              "They will likely offer to help so they can share the meal.",
+              "They will move to another farm far away."
+            ],
+            answer: 2,
+            explainEn: "Missing out on the warm bread taught them that pitching in is the only way to enjoy the treat.",
+            explainKu: "لەدەستدانی نانە گەرمەکە فێری کردین کە دەبێت هاوکاری بکەن ئەگەر بیانەوێت بەشدار بن."
+          },
+          {
+            type: "Lesson · وانە",
+            q: "What is the best lesson this story teaches young readers?",
+            hint: "ئەم چیرۆکە فێرمان دەکات چۆن بین لەگەڵ تیم و هاوڕێکانمان؟",
+            options: [
+              "Always share snacks even if nobody ever helps.",
+              "Good teamwork means helping with the work, not just the fun part.",
+              "Baking bread is too hard for one small bird.",
+              "Only animals on sunny farms can grow wheat."
+            ],
+            answer: 1,
+            explainEn: "Fairness means everyone contributes effort before enjoying the rewards together.",
+            explainKu: "دادپەروەری واتە هەمووان لە کارەکەدا بەشدار بن پێش ئەوەی بە یەکەوە چێژ لە بەرهەمەکەی وەربگرن."
+          }
+        ]
+      },
+      {
+        id: "lion_mouse",
+        level: 2,
+        title: "The Lion and the Mouse",
+        titleKu: "شێر و مشک",
+        teaser: "A tiny mouse makes a giant promise—can someone so small really save a king?",
+        paragraphs: [
+          "Deep in the golden grass, a mighty Lion slept under the warm afternoon shade.",
+          "A tiny Mouse scurried nearby and accidentally ran right across the Lion's big nose.",
+          "The Lion woke up with a roar! He trapped the trembling Mouse under his giant paw.",
+          "\"Please spare me, O King,\" squeaked the Mouse. \"If you let me go, one day I will repay your kindness.\"",
+          "The Lion laughed out loud. \"How could a little thing like you ever help me?\" Still, he felt generous and lifted his paw.",
+          "Weeks later, the Lion wandered into a hunter's strong rope net. He roared and struggled, but the knots only pulled tighter.",
+          "Hearing the roar, the little Mouse hurried straight to the net. \"Do not worry, my friend,\" she said.",
+          "With her sharp little teeth, she chewed and nibbled every thick rope until a wide hole opened.",
+          "The Lion stepped free and bowed his great head. \"I laughed before, little friend, yet you saved my life!\""
+        ],
+        moralEn: "No act of kindness is ever wasted, and even the smallest friend can be a mighty helper.",
+        moralKu: "هیچ چاکەیەک بەفیڕۆ ناچێت، و تەنانەت بچووکترین هاوڕێش دەتوانێت ببێتە گەورەترین یارمەتیدەر.",
+        quiz: [
+          {
+            type: "Cause & Effect · هۆکار و ئەنجام",
+            q: "What happened because the Lion decided to spare the tiny Mouse?",
+            hint: "ئەگەر شێرەکە مشکەکەی ئازاد نەکردایە، دواتر چی ڕووی دەدا؟",
+            options: [
+              "The Mouse ran away and never returned to the forest.",
+              "The Mouse later chewed through the hunter's net and saved him.",
+              "The hunters caught the Mouse instead of the Lion.",
+              "The Lion never fell asleep in the grass again."
+            ],
+            answer: 1,
+            explainEn: "Because the Lion spared her life, the Mouse remembered his mercy and returned to free him.",
+            explainKu: "چونکە شێرەکە گیانی مشکەکەی پاراست، دواتر مشکەکە گەڕایەوە و تۆڕەکەی قرتاند و ڕزگاری کرد."
+          },
+          {
+            type: "Motives · مەبەست",
+            q: "Why did the Lion laugh when the Mouse promised to help him someday?",
+            hint: "شێرەکە قەبارەی خۆی و مشکەکەی چۆن بەراورد دەکرد؟",
+            options: [
+              "He thought the Mouse told a funny joke about hunters.",
+              "He believed someone so small could never rescue a huge king.",
+              "He was happy to make a new friend right away.",
+              "He already knew where the hunter's rope net was."
+            ],
+            answer: 1,
+            explainEn: "The Lion judged the Mouse only by her tiny size and forgot she had sharp teeth and a brave heart.",
+            explainKu: "شێرەکە تەنها سەیری قەبارە بچووکەکەی مشکەکەی کرد و باوەڕی نەبوو بتوانێت ڕزگاری بکات."
+          },
+          {
+            type: "Inference · دەرئەنجام",
+            q: "Which word best describes how the Mouse acted when she heard the Lion roar in the net?",
+            hint: "مشکەکە لە جیاتی ئەوەی هەڵبێت، ڕایکردە لای تۆڕەکە. ئەوە نیشانەی چییە؟",
+            options: [
+              "Careless and silly",
+              "Jealous and angry",
+              "Loyal and courageous",
+              "Sleepy and forgetful"
+            ],
+            answer: 2,
+            explainEn: "Even though the Lion was scary and trapped, she bravely kept her promise and hurried to help.",
+            explainKu: "سەرەڕای مەترسییەکە، مشکەکە بەفەداکاری و بوێرییەوە بەڵێنەکەی بردە سەر و یارمەتیی شێرەکەی دا."
+          },
+          {
+            type: "Lesson · وانە",
+            q: "Why does the Lion bow his great head at the end of the story?",
+            hint: "شێرەکە چی فێربوو دەربارەی هاوڕێیەتی و قەبارە؟",
+            options: [
+              "He wanted to show respect and gratitude to his small friend.",
+              "He was looking closely at the grass for another mouse.",
+              "He wanted to take another long afternoon nap.",
+              "He was upset that the rope hurt his paw."
+            ],
+            answer: 0,
+            explainEn: "Bowing shows humility: size does not decide a friend's value or kindness.",
+            explainKu: "سەر نەواندن نیشانەی ڕێز و سوپاسگوزارییە؛ قەبارە نرخی هاوڕێ و چاکە دیاری ناکات."
+          }
+        ]
+      },
+      {
+        id: "fox_crow",
+        level: 2,
+        title: "The Fox and the Crow",
+        titleKu: "ڕێوی و قەلەڕەش",
+        teaser: "A clever Fox doesn't climb the tree—he only uses sweet words!",
+        paragraphs: [
+          "One sunny afternoon, a hungry Fox trotted through the woods and spotted a Crow high on a branch.",
+          "In the Crow's dark beak sat a delicious wedge of yellow cheese.",
+          "The Fox licked his lips. He could not climb the tall trunk, so he thought of a clever trick.",
+          "\"Good afternoon, Miss Crow!\" called the Fox sweetly. \"Your feathers shine brighter than midnight silk!\"",
+          "The Crow puffed up her chest proudly. She blinked happily, though she stayed silent.",
+          "\"Surely a bird so lovely must own the sweetest voice in the forest,\" said the Fox. \"Won't you sing just one song?\"",
+          "Flattered by the praise, the Crow forgot to be careful. She opened her beak wide to sing. \"Caw! Caw!\"",
+          "Plop! The yellow cheese tumbled straight into the waiting jaws of the Fox.",
+          "The Fox swallowed it with a grin. \"Thank you for the lunch, my dear—and never trust flatterers!\""
+        ],
+        moralEn: "Be careful of people who give overly sweet praise; they may want something you hold.",
+        moralKu: "ئاگاداری ئەو کەسانە بە کە زۆر ستایشی زیادەڕۆیانەت دەکەن؛ لەوانەیە چاویان لە شتێکی دەستت بێت.",
+        quiz: [
+          {
+            type: "Cause & Effect · هۆکار و ئەنجام",
+            q: "What exact mistake caused the Crow to lose her cheese?",
+            hint: "قەلەڕەشەکە چی کرد کە بووە هۆی کەوتنە خوارەوەی پەنیرەکە؟",
+            options: [
+              "She flew too quickly toward another tall tree.",
+              "She opened her beak wide to sing for the Fox.",
+              "She dropped the cheese to rest her tired wings.",
+              "She tried to hide the cheese behind a thick leaf."
+            ],
+            answer: 1,
+            explainEn: "By opening her beak to sing, she let go of the cheese she was holding safely.",
+            explainKu: "کاتێک دەنووکی کردەوە بۆ گۆرانی وتن، پەنیرەکەی لە دەمی کەوتە خوارەوە."
+          },
+          {
+            type: "Motives · مەبەست",
+            q: "Why did the Fox praise the Crow's feathers and voice so warmly?",
+            hint: "ئایا ڕێوییەکە بە ڕاستی حەزی لە دەنگی قەلەڕەش بوو؟",
+            options: [
+              "He wanted to trick her into opening her beak.",
+              "He genuinely wanted to join a forest choir.",
+              "He felt sorry that the Crow looked lonely up high.",
+              "He wanted to warn her about other hungry animals."
+            ],
+            answer: 0,
+            explainEn: "The Fox could not climb the tree, so he used sweet flattery to make the Crow drop her lunch.",
+            explainKu: "ڕێوییەکە نەیدەتوانی بچێتە سەر دارەکە، بۆیە ستایشی ساختەی بەکارهێنا تا پەنیرەکەی بکەوێت."
+          },
+          {
+            type: "Inference · دەرئەنجام",
+            q: "How did the Crow probably feel as she watched the Fox swallow her cheese?",
+            hint: "دوای ئەوەی تێگەیشت فێڵی لێکراوە، قەلەڕەش چ هەستێکی هەبوو؟",
+            options: [
+              "Proud that her loud caw sounded like music.",
+              "Foolish and disappointed that she fell for the trick.",
+              "Excited to fetch another piece of cheese right away.",
+              "Grateful that the Fox offered to be her teacher."
+            ],
+            answer: 1,
+            explainEn: "She realized the praise was fake and cost her a good meal because of pride.",
+            explainKu: "ئەو تێگەیشت ستایشەکە تەنها فێڵێک بوو و بەهۆی لەخۆباییبوونەوە خواردنەکەی لەدەست دا."
+          },
+          {
+            type: "Lesson · وانە",
+            q: "Which clue should help you spot a flatterer in real life?",
+            hint: "کام ڕەفتارە هاوشێوەی ڕێوییەکە؟",
+            options: [
+              "Someone who kindly explains a mistake you made.",
+              "Someone who gives huge compliments right before asking for your things.",
+              "Someone who shares their own lunch with you fairly.",
+              "Someone who listens quietly while you tell a story."
+            ],
+            answer: 1,
+            explainEn: "Fake, exaggerated praise often hides a selfish wish—think before acting on it.",
+            explainKu: "ستایشی زیادەڕۆیانە زۆرجار نیازێکی خۆپەرستانەی لە پشتەوەیە، بۆیە پێش بڕیاردان بیری لێبکەرەوە."
+          }
+        ]
+      }
+    ];
+    STORIES.push(
+      {
+        id: "tortoise_hare",
+        level: 3,
+        title: "The Tortoise and the Hare",
+        titleKu: "کیسەڵ و کەروێشک",
+        teaser: "Speed can win the start of a race, yet steady steps win the crown.",
+        paragraphs: [
+          "Every morning in the meadow, a speedy Hare bragged about how fast he could dart past everyone else.",
+          "He teased a quiet Tortoise for her short legs and slow, heavy shell. \"Do you ever reach tomorrow?\" he jeered.",
+          "Calmly, the Tortoise smiled. \"Let us race to the red oak beyond the hill. We shall see who finishes first.\"",
+          "The Hare chuckled and agreed. When the fox waved a leaf to start, the Hare zipped ahead in a cloud of dust.",
+          "Halfway down the path, he glanced back and barely spotted the Tortoise creeping along. \"I have hours to spare!\" he scoffed.",
+          "Confident of victory, the Hare stretched beneath a shady maple tree and drifted into a deep, peaceful nap.",
+          "Meanwhile, the Tortoise never stopped. Step by step, steady and patient, she marched right past the snoring Hare.",
+          "When evening shadows lengthened, loud cheers startled the Hare awake. He sprinted desperately toward the ribbon, legs blurring.",
+          "Yet it was too late—the Tortoise gently crossed the finish line first! \"Slow and steady wins the race,\" she whispered."
+        ],
+        moralEn: "Steady effort and patience beat careless boasting and natural speed.",
+        moralKu: "هەوڵی بەردەوام و ئارامگرتن سەرکەوتووترن لە خێرایی بێ ئاگا و خۆهەڵکێشان.",
+        quiz: [
+          {
+            type: "Cause & Effect · هۆکار و ئەنجام",
+            q: "Why did the Hare lose even though he ran much faster than the Tortoise?",
+            hint: "کەروێشکەکە لە ناوەڕاستی ڕێگاکە چی کرد کە بووە هۆی دۆڕانی؟",
+            options: [
+              "He ran down the wrong road behind the river.",
+              "He grew overconfident and fell asleep during the race.",
+              "He stopped to help the Tortoise carry her shell.",
+              "He twisted his foot right at the starting line."
+            ],
+            answer: 1,
+            explainEn: "His pride led him to take a long nap, giving the steady Tortoise time to pass him.",
+            explainKu: "لەخۆباییبوونەکەی وای کرد بخەوێت و ئەو دەرفەتەی دایە کیسەڵەکە کە بە هێمنی پێشی بکەوێت."
+          },
+          {
+            type: "Motives · مەبەست",
+            q: "Why did the Tortoise bravely challenge the fastest animal in the meadow?",
+            hint: "ئایا کیسەڵەکە بیری لەوە دەکردەوە کە بە خێرایی کەروێشک ڕابکات؟",
+            options: [
+              "She wanted to teach him that patience matters more than teasing.",
+              "She knew a secret tunnel straight to the finish ribbon.",
+              "She believed the fox would give her a head start.",
+              "She hoped to make the Hare run away from the meadow."
+            ],
+            answer: 0,
+            explainEn: "She knew consistency and focus can beat someone who only relies on raw talent.",
+            explainKu: "ئەو دەیزانی هەوڵی بەردەوام و ئارامی دەتوانێت بەسەر کەسێکدا سەرکەوێت کە تەنها پشت بە خێرایی دەبەستێت."
+          },
+          {
+            type: "Inference · دەرئەنجام",
+            q: "What detail shows how much time passed while the Hare slept?",
+            hint: "لە دوایین بەشەکانی چیرۆکەکەدا سەیری گۆڕانی ڕووناکی بکە.",
+            options: [
+              "The meadow turned white with sudden winter snow.",
+              "The fox packed up the leaf and walked away.",
+              "Evening shadows lengthened when the cheers woke him.",
+              "The dusty path turned into a sparkling pond."
+            ],
+            answer: 2,
+            explainEn: "\"Evening shadows lengthened\" reveals he slept away most of the afternoon!",
+            explainKu: "درێژبوونی سێبەرەکانی ئێوارە ئەوە دەردەخات کە کەروێشکەکە ماوەیەکی زۆر خەوتووە."
+          },
+          {
+            type: "Lesson · وانە",
+            q: "A student finishes homework carefully every night instead of rushing on the last day. Which character is she like?",
+            hint: "ئەو خوێندکارە هەنگاو بە هەنگاو کار دەکات، وەک کام لەم دووانە؟",
+            options: [
+              "The boasting Hare",
+              "The cheering fox",
+              "The steady Tortoise",
+              "The sleepy maple tree"
+            ],
+            answer: 2,
+            explainEn: "Working steadily a little every day reflects the Tortoise's winning habit.",
+            explainKu: "کارکردنی بەردەوام و هەنگاو بە هەنگاو ڕێک لە شێوازی سەرکەوتنی کیسەڵەکە دەچێت."
+          }
+        ]
+      },
+      {
+        id: "ant_grasshopper",
+        level: 3,
+        title: "The Ant and the Grasshopper",
+        titleKu: "مێروولە و کوللە",
+        teaser: "One prepared for frosty days while the other sang through the golden summer.",
+        paragraphs: [
+          "All through warm July, a tiny Ant marched back and forth, hauling heavy kernels of corn to her underground nest.",
+          "Nearby on a clover leaf, a carefree Grasshopper fiddled cheerful tunes and laughed at her sweaty effort.",
+          "\"Why toil so hard today?\" chirped the Grasshopper. \"The sun is bright! Come dance and enjoy the breeze with me.\"",
+          "The Ant paused only to wipe her brow. \"I am storing grain for winter. Frost always arrives sooner than we expect.\"",
+          "The Grasshopper rolled his eyes. \"Winter is ages away! We have plenty to eat right now.\"",
+          "Autumn painted the trees copper and gold, yet the Grasshopper kept singing while the Ant finished packing her pantry.",
+          "Then icy winds arrived, burying every seed beneath a blanket of snow. Shivering and hungry, the Grasshopper knocked on the Ant's door.",
+          "\"Please share a crumb of corn,\" he begged. \"I cannot find a single leaf left outside.\"",
+          "The Ant felt gentle pity, yet spoke firmly: \"We worked while you played. Prepare earlier next season, and we shall share a joyful meal!\""
+        ],
+        moralEn: "Plan ahead and work for tomorrow so you are safe when hard times arrive.",
+        moralKu: "پێشوەختە پلان دابنێ و کار بۆ سبەینێ بکە تا لە کاتی تەنگانەدا پارێزراو بیت.",
+        quiz: [
+          {
+            type: "Cause & Effect · هۆکار و ئەنجام",
+            q: "Why did the Grasshopper have nothing to eat when winter snow arrived?",
+            hint: "کوللەکە لە هاوین و پایزدا کاتی خۆی بە چییەوە بردە سەر؟",
+            options: [
+              "Other insects stole the grain he stored inside his nest.",
+              "He spent all summer and autumn singing instead of gathering food.",
+              "The Ant secretly hid every seed in the field from him.",
+              "The sunny meadow never grew any corn or leaves."
+            ],
+            answer: 1,
+            explainEn: "Because he ignored the Ant's warning and never saved food, the snow left him hungry.",
+            explainKu: "چونکە گوێی لە ئاگادارکردنەوەی مێروولەکە نەگرت و خواردنی کۆنەکردەوە، لە زستاندا برسی مایەوە."
+          },
+          {
+            type: "Motives · مەبەست",
+            q: "Why did the Ant keep hauling corn even when the weather was warm and food seemed endless?",
+            hint: "مێروولەکە چ شتێکی دەزانی کە کوللەکە پشتگوێی خستبوو؟",
+            options: [
+              "She disliked listening to the Grasshopper's violin tunes.",
+              "She planned ahead because she knew winter would hide all food.",
+              "She wanted to sell the corn kernels at the market.",
+              "She forgot that summer lasts for many sunny weeks."
+            ],
+            answer: 1,
+            explainEn: "She thought ahead about future needs rather than only enjoying the moment.",
+            explainKu: "ئەو بیری لە پێداویستییەکانی داهاتوو دەکردەوە نەک تەنها خۆشییەکانی ئەو ساتە."
+          },
+          {
+            type: "Inference · دەرئەنجام",
+            q: "What does the phrase \"rolled his eyes\" tell us about the Grasshopper's attitude?",
+            hint: "کاتێک کەسێک چاوی دەسووڕێنێت، چۆن سەیری ئامۆژگارییەکەت دەکات؟",
+            options: [
+              "He was carefully checking the sky for dark clouds.",
+              "He thought the Ant's warning was silly and unnecessary.",
+              "He was tired and wanted to join the Ant's hard work.",
+              "He felt grateful for such wise summer advice."
+            ],
+            answer: 1,
+            explainEn: "Rolling his eyes shows he dismissed the Ant's wise advice as boring worrying.",
+            explainKu: "چاو سووڕاندن نیشانەی ئەوەیە ئامۆژگارییە بەسوودەکەی مێروولەکەی بە گاڵتە و ناپێویست زانی."
+          },
+          {
+            type: "Lesson · وانە",
+            q: "Which habit best balances fun and responsibility like this fable suggests?",
+            hint: "کام بڕیارە ڕێگە دەدات هەم پارێزراو بیت هەم کاتی خۆشت هەبێت؟",
+            options: [
+              "Playing games all week and ignoring every chore.",
+              "Working non-stop and never enjoying music or friends.",
+              "Finishing your chores and savings first, then relaxing happily.",
+              "Waiting until winter to start planting corn seeds."
+            ],
+            answer: 2,
+            explainEn: "Preparing first lets you enjoy fun times without worrying when rainy days arrive.",
+            explainKu: "سەرەتا ئامادەکاری و ئەرکەکان جێبەجێ بکە، پاشان بە دڵنیاییەوە چێژ لە پشوو و خۆشی وەربگرە."
+          }
+        ]
+      },
+      {
+        id: "boy_wolf",
+        level: 4,
+        title: "The Boy Who Cried Wolf",
+        titleKu: "ئەو کوڕەی هاواری گورگی کرد",
+        teaser: "A joke told twice turns a real emergency into silence.",
+        paragraphs: [
+          "High on a breezy hillside, a bored shepherd boy guarded the village's plump white sheep from sunrise until dusk.",
+          "Day after day, nothing exciting happened—only drifting clouds and quiet grazing. Restless, the boy dreamed up a mischievous prank.",
+          "He cupped his hands and shouted toward the valley, \"Wolf! Wolf! A fierce wolf is chasing the sheep! Help!\"",
+          "Startled villagers dropped their tools, grabbed sturdy sticks, and scrambled breathlessly up the steep path—only to find the boy laughing.",
+          "\"What a trick!\" he giggled. Irritated by the wasted climb, the elders scolded him sharply and returned below.",
+          "Two days later, bored once again, the boy repeated the exact same false alarm. Again the kind neighbors raced uphill, and again he mocked them.",
+          "The following twilight, true danger crept from the pines. A huge gray wolf actually lunged at the terrified flock!",
+          "Pale with panic, the boy screamed desperately: \"Wolf! Please, I truly mean it! The wolf is really here!\"",
+          "Down in the village, everyone heard his voice, yet nobody climbed the hill. They assumed it was another cruel lie—and the flock scattered into the dark."
+        ],
+        moralEn: "When people tell lies too often, nobody will believe them—even when they speak the truth.",
+        moralKu: "کاتێک کەسێک زۆر درۆ دەکات، چیتر کەس باوەڕی پێ ناکات تەنانەت کاتێک ڕاستییەکان دەڵێت.",
+        quiz: [
+          {
+            type: "Cause & Effect · هۆکار و ئەنجام",
+            q: "Why did the villagers ignore the boy's screams when the real wolf attacked?",
+            hint: "چ شتێک متمانەی گوندنشینەکانی لەناو برد؟",
+            options: [
+              "The twilight wind carried his voice away from the village.",
+              "They had lost their sturdy sticks inside the valley.",
+              "His earlier false alarms made them believe he was lying again.",
+              "They did not care about protecting their sheep anymore."
+            ],
+            answer: 2,
+            explainEn: "Because he cried wolf twice as a prank, he shattered the villagers' trust before the real danger arrived.",
+            explainKu: "چونکە دوو جار بە درۆ هاواری کردبوو، گوندنشینەکان باوەڕیان پێ نەکرد و وایانزانی دیسان گاڵتەیان پێ دەکات."
+          },
+          {
+            type: "Motives · مەبەست",
+            q: "What originally tempted the shepherd boy to invent the wolf prank?",
+            hint: "لە سەرەتای چیرۆکەکەدا کوڕەکە چ هەستێکی هەبوو؟",
+            options: [
+              "He was hungry and wanted villagers to bring dinner uphill.",
+              "He felt bored watching quiet sheep and craved excitement.",
+              "He wanted to test how fast the village elders could climb.",
+              "He genuinely mistook a dark cloud for a hidden wolf."
+            ],
+            answer: 1,
+            explainEn: "Boredom and a wish for cheap laughs pushed him to play a dishonest trick.",
+            explainKu: "بێزاری و حەز لە هەڵەشەیی وای لێ کرد بیر لەو گاڵتە ناڕاستە بکاتەوە."
+          },
+          {
+            type: "Inference · دەرئەنجام",
+            q: "What does the phrase \"true danger crept from the pines\" tell us about the real wolf?",
+            hint: "وشەی «خۆی خزاندە دەرەوە» چ وێنەیەک دروست دەکات؟",
+            options: [
+              "The wolf approached quietly and secretly until it suddenly attacked.",
+              "The wolf announced itself loudly from the village square.",
+              "The wolf helped the boy guide his sheep home safely.",
+              "The wolf was frightened away by the swaying pine branches."
+            ],
+            answer: 0,
+            explainEn: "\"Crept\" suggests stealthy, silent movement—making the surprise attack far scarier.",
+            explainKu: "«خزاندن» واتە بە بێدەنگی و نهێنی نزیک بوونەوە، کە مەترسییەکە زیاتر و لەناکاوتر دەکات."
+          },
+          {
+            type: "Lesson · وانە",
+            q: "How does honesty protect a person during real emergencies?",
+            hint: "ڕاستگۆیی چ شتێکی بەنرخ دروست دەکات لە نێوان تۆ و خەڵکدا؟",
+            options: [
+              "It guarantees no scary things will ever happen.",
+              "It builds trust so others respond quickly when you truly need help.",
+              "It teaches sheep how to run faster than wolves.",
+              "It makes boring days pass by twice as fast."
+            ],
+            answer: 1,
+            explainEn: "Trust is fragile—keeping your word ensures friends take you seriously when it matters most.",
+            explainKu: "متمانە زۆر بەنرخە؛ ڕاستگۆیی وا دەکات لە کاتی تەنگانەدا خەڵک بە خێرایی بە هاناتەوە بێن."
+          }
+        ]
+      },
+      {
+        id: "town_country",
+        level: 4,
+        title: "The Town Mouse and the Country Mouse",
+        titleKu: "مشکی شار و مشکی گوند",
+        teaser: "A glittering feast looks wonderful—until shadows sweep across the floor!",
+        paragraphs: [
+          "A humble Country Mouse lived peacefully beneath mossy roots, nibbling fresh barley, crisp apples, and sweet hazelnuts.",
+          "One autumn evening, his stylish cousin, the Town Mouse, arrived wearing a silk vest and crinkled his whiskers at the simple supper.",
+          "\"How do you endure such plain fare?\" sighed the visitor. \"Come with me to the grand house in town—you shall dine like royalty!\"",
+          "Curious and dazzled, the Country Mouse agreed. Under twinkling chandeliers, they found velvet chairs piled beside silver plates of cheese, figs, and spiced cake.",
+          "The Country Mouse gasped with delight, lifting a crumb of frosting—when suddenly heavy footsteps echoed! A fierce housecat burst in, claws gleaming.",
+          "Heart pounding, both mice bolted wildly behind a dusty baseboard. Minutes passed in trembling silence before they crept back to the feast.",
+          "Yet hardly had they tasted one sweet almond before barking hounds rattled the front door, sending them scrambling in panic again.",
+          "Pale and exhausted, the Country Mouse brushed crumbs from his coat and reached for his satchel.",
+          "\"Thank you for your banquet, cousin,\" he whispered, \"but I prefer simple barley in calm peace over royal cake lived in constant fear!\""
+        ],
+        moralEn: "Peace and safety with simple things are richer than luxury filled with constant fear.",
+        moralKu: "ئارامی و ئاسایش لەگەڵ ژیانێکی سادەدا بەنرخترن لە خۆشگوزەرانی و خوانی گەورەی پڕ لە ترس.",
+        quiz: [
+          {
+            type: "Cause & Effect · هۆکار و ئەنجام",
+            q: "What caused the Country Mouse to abandon the luxurious feast and go straight home?",
+            hint: "دوو جار چی پچڕاندنی نانخواردنەکەی لێ کرد؟",
+            options: [
+              "He disliked the taste of silver plates, figs, and spiced cake.",
+              "Repeated terrifying interruptions by a cat and barking hounds.",
+              "His cousin forgot to share any frosting or sweet almonds.",
+              "He felt too cold sitting underneath the bright chandelier."
+            ],
+            answer: 1,
+            explainEn: "Constant fear from the cat and dogs ruined the joy of the fancy food.",
+            explainKu: "ترسی بەردەوام لە پشیلە و سەگەکان تامی هەموو خواردنە بەلەزەتەکانی تێک دا."
+          },
+          {
+            type: "Motives · مەبەست",
+            q: "Why did the Country Mouse agree to visit his cousin's house in the first place?",
+            hint: "بۆچی سەرەتا حەزی کرد لەگەڵ مشکی شار بچێت؟",
+            options: [
+              "He wanted to escape an angry fox beneath his roots.",
+              "He was curious and dazzled by promises of a royal feast.",
+              "He needed to borrow a warm silk vest for the winter.",
+              "He ran out of apples and hazelnuts inside the meadow."
+            ],
+            answer: 1,
+            explainEn: "His cousin painted such a glamorous picture of town dining that curiosity won him over.",
+            explainKu: "قسە سەرنجڕاکێشەکانی ئامۆزاکەی دەربارەی خوانی شاهانە وای کرد حەز بکات تاقی بکاتەوە."
+          },
+          {
+            type: "Inference · دەرئەنجام",
+            q: "How did the Town Mouse feel about his cousin's simple country supper?",
+            hint: "کاتێک مشکی شار «سمێڵی چرچ کرد»، چ هەستێکی نیشان دا؟",
+            options: [
+              "He thought the simple meal was boring and beneath his fancy taste.",
+              "He loved the barley so much he refused to return to town.",
+              "He feared the hazelnuts were far too noisy to chew safely.",
+              "He worried the country roots were too crowded with visitors."
+            ],
+            answer: 0,
+            explainEn: "Crinkling his whiskers and sighing shows he looked down on simple, plain country food.",
+            explainKu: "چرچکردنی سمێڵ و هەناسە هەڵکێشان نیشانەی ئەوەیە خواردنە سادەکەی گوندی بە کەم و بێ تام زانی."
+          },
+          {
+            type: "Lesson · وانە",
+            q: "Which proverb matches the Country Mouse's final decision?",
+            hint: "کام پەندە جەخت لەسەر ئارامی دەکاتەوە زیاتر لە دەوڵەمەندی؟",
+            options: [
+              "The bigger the dinner plate, the braver the mouse.",
+              "Better a quiet crust in peace than a feast in constant fear.",
+              "Never visit cousins who own velvet dining chairs.",
+              "Fancy cities never have any apples or barley."
+            ],
+            answer: 1,
+            explainEn: "True comfort comes from peace of mind and safety, not just expensive things.",
+            explainKu: "ئاسوودەیی ڕاستەقینە لە ئارامیی دڵ و پارێزراویدایە، نەک تەنها لە شتومەکی گرانبەهادا."
+          }
+        ]
+      }
+    );
+    /* ===== 100% ACCURATE SORANI KURDISH (سۆرانی) DICTIONARY ===== */
+    const DICT_KU = {
+      "a": "یەک / دانەیەک",
+      "about": "دەربارەی",
+      "accidentally": "بە هەڵە / لەناکاو",
+      "across": "بەسەر / لەو بەرەوە",
+      "actually": "بە ڕاستی",
+      "after": "پاش / دوای",
+      "afternoon": "دوای نیوەڕۆ",
+      "again": "دووبارە / دیسان",
+      "ages": "ماوەیەکی زۆر",
+      "agreed": "ڕازی بوو",
+      "ahead": "لەپێشەوە",
+      "alarm": "ئاگادارکردنەوە / زەنگ",
+      "all": "هەموو",
+      "almond": "بادەم",
+      "alone": "بە تەنیا",
+      "along": "بە درێژایی",
+      "always": "هەمیشە",
+      "am": "م / هەم",
+      "and": "و",
+      "another": "یەکێکی تر",
+      "ant": "مێروولە",
+      "ant's": "هی مێروولە",
+      "apples": "سێوەکان",
+      "argued": "مشتومڕیان کرد",
+      "arrived": "گەیشت",
+      "arrives": "دەگات",
+      "asked": "پرسی",
+      "assumed": "وای دانا / وایزانی",
+      "at": "لە",
+      "autumn": "پایز",
+      "awake": "بێدار / خەبەردار",
+      "away": "دوور",
+      "back": "دواوە / پشت",
+      "bake": "برژاندن / نانی برژاو",
+      "banquet": "خوانی گەورە / میوانی",
+      "barely": "بە زەحمەت",
+      "barking": "وەرین / ڕەپە",
+      "barley": "جۆ",
+      "baseboard": "لێواری خوارەوەی دیوار",
+      "be": "بوون / بێت",
+      "beak": "دەنووک",
+      "before": "پێشتر",
+      "began": "دەستی پێ کرد",
+      "begged": "پاڕایەوە",
+      "behind": "لە پشت",
+      "below": "لە خوارەوە",
+      "beneath": "لە ژێر",
+      "bent": "چەمایەوە",
+      "beside": "لە تەنیشت",
+      "beyond": "لەو دیوی",
+      "big": "گەورە",
+      "bird": "باڵندە",
+      "birds": "باڵندەکان",
+      "blanket": "بەتان / داپۆشەر",
+      "blew": "فووی کرد / هەڵیکرد",
+      "blinked": "چاوی تروکاند",
+      "blurring": "لێڵ دەبوو (بەهۆی خێراییەوە)",
+      "boasted": "شانازی کرد / خۆی هەڵکێشا",
+      "bolted": "بە خێرایی هەڵات",
+      "bored": "بێزار",
+      "both": "هەردووک",
+      "bowed": "سەری نەواند",
+      "boy": "کوڕ",
+      "bragged": "خۆی هەڵکێشا",
+      "branch": "چڵی دار",
+      "bread": "نان",
+      "breathlessly": "بە هەناسەبڕکێوە",
+      "breeze": "شنەبا",
+      "breezy": "فێنک و باهۆزی کەم",
+      "bright": "ڕووناک / درەوشاوە",
+      "brighter": "ڕووناکتر",
+      "brow": "نێوچەوان",
+      "brushed": "تەکاند / پاکی کردەوە",
+      "burst": "لەناکاو هاتە ژوورەوە",
+      "burying": "داپۆشین / لە ژێرەوە شاردنەوە",
+      "busy": "سەرقاڵ",
+      "but": "بەڵام",
+      "buttoned": "دوگمەی داخست",
+      "by": "بە / لەلایەن",
+      "cake": "کێک",
+      "called": "بانگی کرد",
+      "calm": "هێمن / ئارام",
+      "calmly": "بە هێمنی",
+      "cannot": "ناتوانێت / ناتوانم",
+      "carefree": "بێخەم",
+      "careful": "وریا / ئاگادار",
+      "cat": "پشیلە",
+      "caw": "قاڕەقاڕ (دەنگی قەلەڕەش)",
+      "chairs": "کورسییەکان",
+      "chandeliers": "چڵچراکان / لووسترەکان",
+      "chasing": "ڕاونان / شوێنکەوتن",
+      "cheerful": "دڵخۆش / ڕووخۆش",
+      "cheers": "چەپڵە و هاواری خۆشی",
+      "cheese": "پەنیر",
+      "chest": "سنگ",
+      "chewed": "جوو / قرتاندی",
+      "chin": "چەناگە",
+      "chirped": "جریواندی",
+      "chuckled": "بە هێواشی پێکەنی",
+      "claws": "چنگەکان",
+      "clever": "زیرەک / فێڵباز",
+      "climb": "سەرکەوتن",
+      "climbed": "سەرکەوت",
+      "cloud": "هەور",
+      "clouds": "هەورەکان",
+      "clover": "سێپەڕە / گوڵە چەوەنەر",
+      "coat": "چاکەت / پاڵتۆ",
+      "cold": "سارد",
+      "come": "وەرە",
+      "confident": "دڵنیا / متمانەبەخۆ",
+      "constant": "بەردەوام",
+      "copper": "مس (ڕەنگی مس)",
+      "corn": "گەنمەشامی",
+      "could": "دەیتوانی",
+      "country": "گوند / لادێ",
+      "cousin": "ئامۆزا / خاڵۆزا",
+      "cozy": "گەرم و ئاسوودە",
+      "creeping": "بە هێواشی ڕۆیشتن / خزان",
+      "crept": "بە بێدەنگی خزا",
+      "crinkled": "چرچی کرد",
+      "crisp": "تازە و تورت",
+      "crossed": "تێپەڕی / بڕی",
+      "crow": "قەلەڕەش",
+      "crow's": "هی قەلەڕەش",
+      "cruel": "دڵڕەق / خراپ",
+      "crumb": "ووردە نان",
+      "crumbs": "ووردە نانەکان",
+      "cupped": "دەستی کردە کەفە",
+      "curious": "کونجکۆڵ / پەرۆش",
+      "cut": "بڕین / دروێنە کردن",
+      "dance": "سەماکردن",
+      "danger": "مەترسی",
+      "dark": "تاریک / تۆخ",
+      "dart": "بە خێرایی تێپەڕین",
+      "day": "ڕۆژ",
+      "days": "ڕۆژەکان",
+      "dazzled": "سەرسام بوو",
+      "dear": "ئازیز",
+      "deep": "قووڵ",
+      "delicious": "زۆر بەتام",
+      "delight": "شادی / دڵخۆشی",
+      "desperately": "بە بێهیوایی و بە هەموو هێز",
+      "did": "کرد",
+      "dine": "خوان خواردن",
+      "do": "بکە / کردن",
+      "dog": "سەگ",
+      "door": "دەرگا",
+      "down": "خوارەوە",
+      "dreamed": "خەیاڵی کرد / خەونی بینی",
+      "drifted": "بە هێواشی هات / لەنجەی کرد",
+      "drifting": "بە هێواشی جووڵان",
+      "dropped": "بەردایەوە / کەوتە خوارەوە",
+      "duck": "مراوی",
+      "dusk": "تاریکایی ئێوارە",
+      "dust": "تۆز",
+      "dusty": "پڕ لە تۆز",
+      "each": "هەر",
+      "earlier": "زووتر",
+      "eat": "خواردن",
+      "echoed": "دەنگی دایەوە",
+      "effort": "هەوڵ و ماندووبوون",
+      "elders": "ڕیشسپییان / گەورەکان",
+      "else": "تر / جگە لەمە",
+      "endure": "بەرگەگرتن",
+      "enjoy": "چێژ وەرگرتن",
+      "evening": "ئێوارە",
+      "ever": "هەرگیز / جارێک",
+      "every": "هەموو",
+      "everyone": "هەمووان",
+      "exact": "ڕێک / تەواو",
+      "exciting": "جۆش و خۆش / سەرنجڕاکێش",
+      "exhausted": "زۆر ماندوو / شەکەت",
+      "expect": "چاوەڕوان کردن",
+      "eyes": "چاوەکان",
+      "fails": "شکست دەهێنێت",
+      "false": "درۆ / ناڕاست",
+      "fare": "خواردن",
+      "farm": "کێڵگە",
+      "fast": "خێرا",
+      "fear": "ترس",
+      "feast": "خوانی ڕازاوە / میوانی",
+      "feathers": "پەڕەکان",
+      "fell": "کەوت / باری",
+      "felt": "هەستی کرد",
+      "fiddled": "کەمانی ژەنی",
+      "fierce": "دڕندە / توند",
+      "figs": "هەنجیرەکان",
+      "find": "دۆزینەوە",
+      "finish": "کۆتایی",
+      "finished": "تەواو کرد",
+      "finishes": "تەواو دەکات",
+      "firmly": "بە پتەوی / بە دڵنیاییەوە",
+      "first": "یەکەم / سەرەتا",
+      "flattered": "خۆشحاڵ بوو بە ستایش",
+      "flatterers": "ستایشکارانی ساختە",
+      "flew": "فڕی",
+      "flock": "مێگەل (کۆمەڵە مەڕ)",
+      "flour": "ئارد",
+      "following": "دواتر / داهاتوو",
+      "footsteps": "تەقەی پێیەکان",
+      "for": "بۆ",
+      "force": "هێز و زۆرەملێ",
+      "forest": "دارستان",
+      "forgot": "لەبیری چوو",
+      "forth": "بۆ پێشەوە",
+      "found": "دۆزییەوە",
+      "fox": "ڕێوی",
+      "free": "ئازاد",
+      "fresh": "تازە",
+      "friend": "هاوڕێ",
+      "friends": "هاوڕێکان",
+      "from": "لە",
+      "front": "پێشەوە",
+      "frost": "شەختە / بەستن",
+      "frosting": "کرێمی سەر کێک",
+      "gasped": "بە سەرسامییەوە هەناسەی هەڵمژی",
+      "gave": "دا / وازی هێنا",
+      "generous": "بەخشندە",
+      "gentle": "نەرم / میهرەبان",
+      "gently": "بە نەرمی",
+      "giant": "زەبەلاح / زۆر گەورە",
+      "giggled": "قاقای کێشا / بە گاڵتە پێکەنی",
+      "glanced": "سەیرێکی خێرای کرد",
+      "gleaming": "درەوشاوە",
+      "go": "ڕۆیشتن / بڕۆ",
+      "gold": "زێڕ / ئاڵتوون",
+      "golden": "زێڕین",
+      "good": "باش / خۆش",
+      "grabbed": "دەستی دایە / گرتی",
+      "grain": "دانەوێڵە",
+      "grains": "دەنکەکان",
+      "grand": "شکۆدار / زۆر گەورە",
+      "grass": "گیا / چیمەن",
+      "grasshopper": "کوللە",
+      "gray": "خۆڵەمێشی",
+      "grazing": "لەوەڕاندن / گیا خواردن",
+      "great": "گەورە / شکۆدار",
+      "grew": "گەورە بوو / گەشەی کرد",
+      "grin": "بزەی فراوان",
+      "grind": "هاڕین",
+      "guarded": "چاودێری کرد / پاراستی",
+      "had": "هەبوو",
+      "halfway": "لە نیوەی ڕێگادا",
+      "hands": "دەستەکان",
+      "happened": "ڕوویدا",
+      "happily": "بە دڵخۆشییەوە",
+      "hard": "سەخت / بە توندی",
+      "hardly": "بە زەحمەت / هێشتا نە",
+      "hare": "کەروێشک",
+      "hauling": "گواستنەوە / هەڵگرتنی قورس",
+      "have": "هەبوون",
+      "hazelnuts": "بندقەکان",
+      "he": "ئەو (کوڕ)",
+      "head": "سەر",
+      "heard": "بیستی",
+      "hearing": "بیستن",
+      "heart": "دڵ",
+      "heavy": "قورس",
+      "held": "گرتی / ڕاگرت",
+      "help": "یارمەتی",
+      "hen": "مریشک",
+      "her": "ئەو / هی ئەو (کچ)",
+      "here": "لێرە",
+      "high": "بەرز",
+      "hill": "تەپۆڵکە / گرد",
+      "hillside": "بناری گرد",
+      "him": "ئەو (کوڕ)",
+      "his": "هی ئەو (کوڕ)",
+      "hole": "کون / دەرچە",
+      "hot": "گەرم",
+      "hounds": "سەگە ڕاوچییەکان",
+      "hours": "کاتژمێرەکان",
+      "house": "خانوو / ماڵ",
+      "housecat": "پشیلەی ماڵ",
+      "how": "چۆن",
+      "huge": "زەبەلاح / زۆر گەورە",
+      "humble": "سادە / خاکەڕا",
+      "hung": "شۆڕ کردەوە / هەڵواسی",
+      "hungry": "برسی",
+      "hunter's": "هی ڕاوچی",
+      "hurried": "بەپەلە ڕۆیشت",
+      "i": "من",
+      "icy": "سەهۆڵین / زۆر سارد",
+      "if": "ئەگەر",
+      "in": "لە ناو",
+      "into": "بۆ ناو",
+      "irritated": "بێزار / تووڕە",
+      "is": "ئە / یە / هەیە",
+      "it": "ئەو (بێگیان)",
+      "jaws": "شەویلگە / دەم",
+      "jeered": "گاڵتەی پێ کرد",
+      "joyful": "پڕ لە شادی",
+      "july": "تەمموز (مانگی حەوتەم)",
+      "just": "تەنها",
+      "kept": "پاراستی / بەردەوام بوو",
+      "kernels": "دەنکەکانی گەنمەشامی",
+      "kind": "میهرەبان",
+      "kindness": "میهرەبانی / چاکە",
+      "king": "پاشا",
+      "knocked": "لە دەرگای دا",
+      "knots": "گرێکان",
+      "lane": "ڕێگا / کۆڵان",
+      "last": "کۆتا / دوایین",
+      "late": "درەنگ",
+      "later": "دواتر",
+      "laughed": "پێکەنی",
+      "laughing": "پێکەنین",
+      "lazy": "تەمەڵ",
+      "leaf": "گەڵا",
+      "learned": "فێر بوو",
+      "left": "ماوە / بەجێهێشت",
+      "legs": "قاچەکان",
+      "lengthened": "درێژ بووەوە",
+      "let": "با / ڕێگەدان",
+      "licked": "لێکی دایەوە / زمان لێدا",
+      "lie": "درۆ",
+      "life": "ژیان",
+      "lifted": "بەرز کردەوە",
+      "lifting": "هەڵگرتن",
+      "like": "وەک",
+      "line": "هێڵ",
+      "lion": "شێر",
+      "lion's": "هی شێر",
+      "lips": "لێوەکان",
+      "little": "بچووک",
+      "lived": "ژیا",
+      "loaf": "نانێکی گەورە / قەبە",
+      "loud": "دەنگبەرز",
+      "lovely": "جوان / دڵڕفێن",
+      "lunch": "نانی نیوەڕۆ",
+      "lunged": "پەلاماری دا"
+    };
+    Object.assign(DICT_KU, {
+      "make": "دروستکردن",
+      "maple": "داری ئەفرا (چنار)",
+      "marched": "بە ڕێکوپێکی و بەردەوامی ڕۆیشت",
+      "me": "من",
+      "meadow": "مێرگ / دەشتی سەوز",
+      "meal": "ژەمە خواردن",
+      "mean": "مەبەست / بە ڕاستی",
+      "meanwhile": "لەم کاتەدا",
+      "mice": "مشکەکان",
+      "midnight": "نیوەشەو",
+      "mighty": "بەهێز / مەزن",
+      "minutes": "خولەکەکان",
+      "mischievous": "شەیتانی / گێچەڵکەر",
+      "miss": "خاتوو",
+      "mocked": "گاڵتەی پێ کردن",
+      "morning": "بەیانی",
+      "mossy": "قەوزەگرتوو",
+      "mouse": "مشک",
+      "must": "دەبێت",
+      "my": "هی من",
+      "myself": "بە خۆم",
+      "nap": "سەرخەو / خەوی کورت",
+      "nearby": "لە نزیکەوە",
+      "neighbors": "دراوسێکان",
+      "nest": "هێلانە",
+      "net": "تۆڕ",
+      "never": "هەرگیز",
+      "next": "دواتر / داهاتوو",
+      "nibbled": "کڕتاندی / کەم کەم خواردی",
+      "nibbling": "کڕتاندن / وردە خواردن",
+      "night": "شەو",
+      "no": "نەخێر / هیچ",
+      "nobody": "هیچ کەس",
+      "noisy": "پڕ لە دەنگەدەنگ",
+      "nose": "لووت",
+      "not": "نە / نا",
+      "nothing": "هیچ شتێک",
+      "now": "ئێستا",
+      "o": "ئەی",
+      "oak": "داری بەڕوو",
+      "of": "هی / لە",
+      "off": "لابردن / لەسەر لاچوون",
+      "oh": "ئۆی / ئەی",
+      "on": "لەسەر",
+      "once": "جارێک",
+      "one": "یەک",
+      "only": "تەنها",
+      "opened": "کردییەوە",
+      "out": "دەرەوە",
+      "outside": "لە دەرەوە",
+      "oven": "فڕن / تەنوور",
+      "over": "لەسەر / بەسەر",
+      "own": "خۆی / خاوەنی",
+      "packing": "کۆکردنەوە و جێکردنەوە",
+      "painted": "ڕەنگ کرد",
+      "pale": "ڕەنگزەرد (لە ترسدا)",
+      "panic": "ترس و شڵەژان",
+      "pantry": "کۆگای خواردن",
+      "passed": "تێپەڕی",
+      "past": "لەپێش / تێپەڕیو",
+      "path": "ڕێگا / پێڕێ",
+      "patient": "ئارامگر",
+      "paused": "بۆ ساتێک وەستا",
+      "paw": "چنگ / پێی شێر",
+      "peace": "ئارامی / ئاشتی",
+      "peaceful": "ئارام / بێدەنگ",
+      "peacefully": "بە ئارامییەوە",
+      "piled": "کۆکرابوونەوە / کەڵەکەبوون",
+      "pines": "دارە کاژەکان",
+      "pity": "بەزەیی",
+      "plain": "سادە / ئاسایی",
+      "plant": "چاندن",
+      "plates": "قاپەکان",
+      "played": "یاری کرد",
+      "please": "تکایە",
+      "plenty": "زۆر / بەشی پێویست",
+      "plop": "ترپ / تەپ (دەنگی کەوتن)",
+      "plump": "قەڵەو و پڕ",
+      "pounding": "بە توندی لێدان (لێدانی دڵ)",
+      "praise": "ستایش",
+      "prank": "گاڵتە / فێڵی شەیتانی",
+      "prefer": "پێ باشترە",
+      "prepare": "ئامادەکاری کردن",
+      "proudly": "بە شانازییەوە",
+      "puffed": "فووی کرد / خۆی بادا",
+      "pull": "ڕاکێشان",
+      "pulled": "ڕاکێشا",
+      "quiet": "بێدەنگ / هێمن",
+      "race": "پێشبڕکێ",
+      "raced": "بەپەلە ڕایکرد",
+      "ran": "ڕایکرد",
+      "rattled": "تەکانی / لەراندییەوە",
+      "rays": "تیشکەکان",
+      "reach": "گەیشتن",
+      "reached": "گەیشت / دەستی برد",
+      "really": "بە ڕاستی",
+      "red": "سوور",
+      "repay": "قەرەبوو کردنەوە / پاداشت دانەوە",
+      "repeated": "دووبارەی کردەوە",
+      "restless": "ئۆقرە نەگرتوو / بێ ئارام",
+      "returned": "گەڕایەوە",
+      "ribbon": "قەیتان / شریتی کۆتایی",
+      "right": "ڕێک / ڕاست",
+      "road": "شەقام / ڕێگا",
+      "roar": "نەڕە",
+      "roared": "نەڕاندی",
+      "rolled": "سووڕاندی",
+      "roots": "ڕەگەکان",
+      "rope": "گوریس / پەت",
+      "royal": "شاهانە",
+      "royalty": "پاشاکان / بنەماڵەی شاهانە",
+      "said": "وتی",
+      "same": "هەمان",
+      "sat": "دانیشت",
+      "satchel": "جانتای شان",
+      "saved": "ڕزگار کرد",
+      "scattered": "بڵاوبوونەوە / پەرشبوونەوە",
+      "scoffed": "بە گاڵتەوە وتی",
+      "scolded": "سەرزەنشتی کرد",
+      "scrambled": "بە پەلە و ترسەوە سەرکەوت",
+      "scrambling": "بە پەلە ڕاکردن / هەڵاتن",
+      "screamed": "هاواری کرد",
+      "scurried": "بە خێرایی و وردی ڕۆیشت",
+      "season": "وەرز",
+      "see": "بینین",
+      "seed": "تۆو / دەنک",
+      "sending": "ناردن / هاندان",
+      "shade": "سێبەر",
+      "shadows": "سێبەرەکان",
+      "shady": "سێبەردار",
+      "shall": "دەبێت / دەکەین",
+      "share": "هاوبەش کردن",
+      "sharp": "تیژ",
+      "sharply": "بە توندی",
+      "she": "ئەو (کچ)",
+      "sheep": "مەڕ / مەڕەکان",
+      "shell": "قەڵغان / قەباغی کیسەڵ",
+      "shepherd": "شوان",
+      "shine": "درەوشانەوە",
+      "shivered": "لەرزی (لە سەرمادا)",
+      "shivering": "لەرزین",
+      "shook": "ڕاوەشاند / جووڵاند",
+      "short": "کورت",
+      "shouted": "هاواری کرد",
+      "sighed": "ئاهی هەڵکێشا",
+      "silence": "بێدەنگی",
+      "silent": "بێدەنگ",
+      "silk": "ئاوریشم",
+      "silver": "زیو / زیوین",
+      "simple": "سادە",
+      "sing": "گۆرانی وتن",
+      "singing": "گۆرانی دەوت",
+      "single": "تاک / یەک دانە",
+      "sleepy": "خەواڵوو",
+      "slept": "خەوت",
+      "slow": "هێواش / لەسەرخۆ",
+      "smell": "بۆن",
+      "smiled": "پێکەنی / بزەی کرد",
+      "snoring": "خورپەخورپ لە خەودا",
+      "snow": "بەفر",
+      "so": "زۆر / بۆیە",
+      "soft": "نەرم",
+      "some": "هەندێک",
+      "song": "گۆرانی",
+      "soon": "بەم زووانە / زوو",
+      "sooner": "زووتر",
+      "spare": "ئازاد کردن / بەخشین",
+      "speedy": "خێرا",
+      "spiced": "بەهاراتدار",
+      "spoke": "قسەی کرد",
+      "spotted": "بینی / تێبینی کرد",
+      "sprinted": "بەوپەڕی خێرایی ڕایکرد",
+      "squeaked": "جیکەی کرد (دەنگی مشک)",
+      "start": "دەستپێک",
+      "startled": "تاساو / شڵەژاو",
+      "stayed": "مایەوە",
+      "steady": "بەردەوام / جێگیر",
+      "steep": "لێژ / سەخت بۆ سەرکەوتن",
+      "step": "هەنگاو",
+      "stepped": "هەنگاوی نا",
+      "sticks": "دارەکان / گۆچانەکان",
+      "still": "هێشتا / لەگەڵ ئەوەشدا",
+      "stopped": "وەستا",
+      "storing": "کۆکردنەوە / پاشەکەوتکردن",
+      "straight": "ڕاستەوخۆ",
+      "stretched": "خۆی ڕاکێشا",
+      "strong": "بەهێز",
+      "stronger": "بەهێزتر",
+      "struggled": "تێکۆشا / زۆر هەوڵی دا",
+      "sturdy": "پتەو / بەهێز",
+      "stylish": "شیک و جوانپۆش",
+      "such": "وەک ئەمە / ئاوا",
+      "suddenly": "لەناکاو",
+      "sun": "خۆر",
+      "sunny": "خۆرەتاو",
+      "sunrise": "خۆرهەڵاتن",
+      "supper": "نانی ئێوارە",
+      "surely": "بە دڵنیاییەوە",
+      "swallowed": "قوتی دا",
+      "sweaty": "ئارەقاوی",
+      "sweet": "شیرین",
+      "sweetest": "شیرینترین",
+      "sweetly": "بە شیرینی / بە نەرمی",
+      "tall": "بەرز",
+      "tasted": "تامی کرد",
+      "teased": "گاڵتەی پێ کرد",
+      "teeth": "دانەکان",
+      "terrified": "زۆر ترساو",
+      "than": "لە (بۆ بەراورد)",
+      "thank": "سوپاس",
+      "that": "ئەو / کە",
+      "the": "ئەو (ئامرازی ناساندن)",
+      "their": "هی ئەوان",
+      "them": "ئەوان",
+      "then": "پاشان",
+      "they": "ئەوان",
+      "thick": "ئەستوور",
+      "thing": "شت",
+      "this": "ئەم / ئەمە",
+      "though": "هەرچەندە",
+      "thought": "بیری کردەوە",
+      "three": "سێ",
+      "through": "بەناو",
+      "tighter": "تووندتر",
+      "time": "کات",
+      "tiny": "زۆر بچووک",
+      "tired": "ماندوو",
+      "to": "بۆ / تا",
+      "today": "ئەمڕۆ",
+      "together": "پێکەوە",
+      "toil": "کاری قورس و ماندووکەر",
+      "tomorrow": "سبەینێ",
+      "too": "زۆر / هەروەها",
+      "took": "گرت / لابرد",
+      "tools": "ئامێرەکان / کەلوپەلەکان",
+      "tortoise": "کیسەڵ",
+      "toward": "بەرەو",
+      "town": "شار",
+      "trapped": "گرت / خستە تەڵە",
+      "traveler": "گەشتیار / ڕێبوار",
+      "tree": "دار",
+      "trees": "دارەکان",
+      "trembling": "دەلەرزی",
+      "trick": "فێڵ",
+      "trotted": "بە هێمنی و خێرایی ڕۆیشت",
+      "true": "ڕاست",
+      "truly": "بە ڕاستی",
+      "trunk": "قەدی دار",
+      "trust": "متمانە کردن",
+      "tumbled": "گلا / کەوتە خوارەوە",
+      "tunes": "ئاوازەکان",
+      "twilight": "ئێوارە / خۆرئاوابوون",
+      "twinkling": "درەوشاوە",
+      "two": "دوو",
+      "unbuttoned": "دوگمەی کردەوە",
+      "under": "لە ژێر",
+      "underground": "لە ژێر زەوی",
+      "until": "تا",
+      "up": "سەرەوە",
+      "uphill": "بەرەو سەرەوەی گرد",
+      "upon": "لەسەر",
+      "us": "ئێمە",
+      "valley": "دۆڵ",
+      "velvet": "مەخمەڵ",
+      "vest": "یەلەک / هێلەک",
+      "victory": "سەرکەوتن",
+      "village": "گوند",
+      "village's": "هی گوندەکە",
+      "villagers": "گوندنشینەکان",
+      "visitor": "میوان",
+      "voice": "دەنگ",
+      "waiting": "چاوەڕوانی",
+      "walked": "ڕۆیشت (بە پێ)",
+      "wandered": "گەڕا / چووە ناو",
+      "warm": "گەرم",
+      "was": "بوو",
+      "wasted": "بەفیڕۆ چوو",
+      "watch": "سەیر بکە",
+      "waved": "جووڵاندی / باوەشێنی کرد",
+      "we": "ئێمە",
+      "wearing": "لەبەری بوو",
+      "wedge": "پارچە (سێگۆشە)",
+      "weeks": "هەفتەکان",
+      "what": "چی / چ",
+      "wheat": "گەنم",
+      "when": "کاتێک / کەی",
+      "where": "لە کوێ / لەو شوێنەی",
+      "while": "لە کاتێکدا",
+      "whiskers": "سمێڵ (هی مشک/پشیلە)",
+      "whispered": "بە چرپەوە وتی",
+      "white": "سپی",
+      "who": "کێ / ئەو کەسەی",
+      "whoosh": "فووش / خووش (دەنگی با)",
+      "why": "بۆچی",
+      "wide": "پان / فراوان",
+      "wildly": "بە شڵەژاوی / بە هەموو هێز",
+      "will": "دە (نیشانەی داهاتوو)",
+      "wind": "با",
+      "winds": "باکان",
+      "wins": "دەیباتەوە / سەردەکەوێت",
+      "winter": "زستان",
+      "wipe": "سڕین",
+      "with": "لەگەڵ / بە",
+      "woke": "لە خەو هەستا",
+      "wolf": "گورگ",
+      "won't": "نایکات / نایەت (will not)",
+      "woods": "دارستان",
+      "wool": "خوری",
+      "worked": "کاری کرد",
+      "worry": "نیگەرانی",
+      "would": "دە (ئەگەری)",
+      "yard": "حەوشە",
+      "yawned": "باوێشکی دا",
+      "yellow": "زەرد",
+      "yet": "بەڵام / هێشتا",
+      "you": "تۆ / ئێوە",
+      "your": "هی تۆ / هی ئێوە",
+      "zipped": "وەک تیشک دەرچوو / زۆر خێرا ڕۆیشت"
+    });
+    const WORD_NOTES = {
+      "won't": "Short for will not",
+      "ant's": "Possessive form of ant",
+      "crow's": "Possessive form of crow",
+      "hunter's": "Possessive form of hunter",
+      "lion's": "Possessive form of lion",
+      "village's": "Possessive form of village",
+      "whoosh": "Sound effect of strong wind",
+      "plop": "Sound effect of something dropping",
+      "caw": "Sound a crow makes",
+      "o": "Old storybook word for Oh",
+      "argued": "Past tense of argue",
+      "blew": "Past tense of blow",
+      "began": "Past tense of begin",
+      "bent": "Past tense of bend",
+      "crept": "Past tense of creep",
+      "flew": "Past tense of fly",
+      "forgot": "Past tense of forget",
+      "found": "Past tense of find",
+      "gave": "Past tense of give",
+      "grew": "Past tense of grow",
+      "heard": "Past tense of hear",
+      "held": "Past tense of hold",
+      "hung": "Past tense of hang",
+      "kept": "Past tense of keep",
+      "ran": "Past tense of run",
+      "said": "Past tense of say",
+      "sat": "Past tense of sit",
+      "shook": "Past tense of shake",
+      "slept": "Past tense of sleep",
+      "spoke": "Past tense of speak",
+      "thought": "Past tense of think",
+      "took": "Past tense of take",
+      "woke": "Past tense of wake"
+    };
+    /* ===== SAFE STORAGE ===== */
+    const STORAGE_KEY = "storybuddy_ku_v1";
+    function loadState() {
+      const def = { stars: {}, fontScale: 1, rate: 1 };
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        return {
+          stars: (parsed && typeof parsed.stars === "object" && parsed.stars) ? parsed.stars : {},
+          fontScale: (parsed && typeof parsed.fontScale === "number") ? Math.min(1.45, Math.max(0.82, parsed.fontScale)) : 1,
+          rate: (parsed && (parsed.rate === 0.7 || parsed.rate === 1 || parsed.rate === 1.2)) ? parsed.rate : 1
+        };
+      } catch (e) {
+        return def;
+      }
+    }
+    function saveState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) { /* safe offline / private browsing fallback */ }
+    }
+
+    const appState = loadState();
+    let currentFilter = "all";
+    let currentStory = null;
+    let currentTokens = [];
+    let tappedWordIdx = -1;
+    let activeSpeakIdx = -1;
+    let quizAnswers = {};
+    let hintOpen = {};
+    let confettiFiredFor = {};
+    let lastWordEl = null;
+
+    /* ===== DOM REFERENCES ===== */
+    const $ = (id) => document.getElementById(id);
+    const libraryView = $("libraryView");
+    const readerView = $("readerView");
+    const audioBar = $("audioBar");
+    const playPauseBtn = $("playPauseBtn");
+    const playIcon = $("playIcon");
+    const pauseIcon = $("pauseIcon");
+    const stopBtn = $("stopBtn");
+    const progressScrub = $("progressScrub");
+    const progressCount = $("progressCount");
+    const audioStatusLabel = $("audioStatusLabel");
+    const speedPills = Array.from(document.querySelectorAll(".speed-pill"));
+    const wordBubble = $("wordBubble");
+    const bubbleArrow = $("bubbleArrow");
+    const bubbleWord = $("bubbleWord");
+    const bubbleKu = $("bubbleKu");
+    const bubbleNote = $("bubbleNote");
+    const bubbleCloseBtn = $("bubbleCloseBtn");
+    const bubbleListenBtn = $("bubbleListenBtn");
+    const bubbleHereBtn = $("bubbleHereBtn");
+    const statusToast = $("statusToast");
+    const confettiLayer = $("confettiLayer");
+    const fontDecBtn = $("fontDecBtn");
+    const fontIncBtn = $("fontIncBtn");
+    const testVoiceBtn = $("testVoiceBtn");
+    const brandHomeBtn = $("brandHomeBtn");
+    const totalStarsCount = $("totalStarsCount");
+
+    /* ===== HELPERS ===== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, ms) {
+      statusToast.textContent = msg;
+      statusToast.classList.add("is-open");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        statusToast.classList.remove("is-open");
+      }, ms || 2900);
+    }
+
+    function totalStarsEarned() {
+      let sum = 0;
+      for (const s of STORIES) sum += Math.min(4, Number(appState.stars[s.id] || 0));
+      return sum;
+    }
+
+    function renderStarGlyphs(count, total) {
+      let out = "";
+      for (let i = 0; i < (total || 4); i++) {
+        out += i < count ? "★" : '<span class="empty">☆</span>';
+      }
+      return out;
+    }
+
+    function updateTopStars() {
+      totalStarsCount.textContent = String(totalStarsEarned());
+    }
+
+    function applyFontScale() {
+      document.documentElement.style.setProperty("--story-scale", String(appState.fontScale.toFixed(2)));
+      fontDecBtn.disabled = appState.fontScale <= 0.84;
+      fontIncBtn.disabled = appState.fontScale >= 1.44;
+    }
+
+    function tokenizeParagraphs(paragraphs) {
+      const parsedParagraphs = [];
+      const flat = [];
+      const wordRegex = /[A-Za-z]+(?:'[A-Za-z]+)*/g;
+      paragraphs.forEach((pText, pIdx) => {
+        const parts = [];
+        let cursor = 0;
+        let match;
+        wordRegex.lastIndex = 0;
+        while ((match = wordRegex.exec(pText)) !== null) {
+          if (match.index > cursor) {
+            parts.push({ type: "sep", text: pText.slice(cursor, match.index) });
+          }
+          const word = match[0];
+          const clean = word.toLowerCase();
+          const idx = flat.length;
+          const token = { type: "word", text: word, clean, idx, pIdx };
+          flat.push(token);
+          parts.push(token);
+          cursor = match.index + word.length;
+        }
+        if (cursor < pText.length) {
+          parts.push({ type: "sep", text: pText.slice(cursor) });
+        }
+        parsedParagraphs.push(parts);
+      });
+      return { parsedParagraphs, flat };
+    }
+
+    function countWords(story) {
+      return tokenizeParagraphs(story.paragraphs).flat.length;
+    }
+
+    function lookupTranslation(cleanWord) {
+      if (DICT_KU[cleanWord]) return DICT_KU[cleanWord];
+      const base = cleanWord.replace(/'s$/, "");
+      if (DICT_KU[base]) return "هی " + DICT_KU[base];
+      return "—";
+    }
+
+    /* ===== SOFT WEB AUDIO CHIME (FALLBACK WHEN NO TTS VOICE) ===== */
+    let audioCtx = null;
+    function playGentleChime() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.17);
+      } catch (e) { /* silent safe fallback */ }
+    }
+
+    /* ===== DEDICATED SPEECH ENGINE (ISOLATED WORDS + CHUNKED NARRATION) ===== */
+    const speechSupported = (typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function");
+    let chosenVoice = null;
+
+    function selectBestEnglishVoice() {
+      if (!speechSupported) return null;
+      let voices = [];
+      try {
+        voices = window.speechSynthesis.getVoices() || [];
+      } catch (e) {
+        return null;
+      }
+      if (!voices.length) return null;
+      const en = voices.filter((v) => /^en([-_]|$)/i.test(v.lang || ""));
+      const pool = en.length ? en : [];
+      if (!pool.length) return null;
+      const preferred = [
+        "Samantha", "Serena", "Ava", "Zoe", "Allison", "Karen", "Daniel", "Moira",
+        "Google US English", "Google UK English Female", "Microsoft Aria", "Microsoft Jenny",
+        "Microsoft Libby", "Microsoft Zira", "Alex"
+      ];
+      for (const name of preferred) {
+        const hit = pool.find((v) => (v.name || "").toLowerCase().includes(name.toLowerCase()));
+        if (hit) return hit;
+      }
+      const us = pool.find((v) => /^en[-_]US/i.test(v.lang || "") && v.localService);
+      if (us) return us;
+      const gb = pool.find((v) => /^en[-_]GB/i.test(v.lang || "") && v.localService);
+      if (gb) return gb;
+      return pool[0];
+    }
+
+    function refreshVoices() {
+      chosenVoice = selectBestEnglishVoice();
+    }
+    if (speechSupported) {
+      refreshVoices();
+      try {
+        window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+      } catch (e) {
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+    }
+
+    const hasNativeTTS = (typeof window !== "undefined" && typeof window.AndroidTTS === "object" && window.AndroidTTS !== null);
+    let nativeTTSCallback = null;
+    window.__onNativeTTS = function (type, id, value) {
+      if (typeof nativeTTSCallback === "function") nativeTTSCallback(type, id, value);
+    };
+
+    function cancelSpeechQuietly() {
+      nativeTTSCallback = null;
+      if (hasNativeTTS) {
+        try { window.AndroidTTS.stop(); } catch (e) { /* ignore */ }
+      }
+      if (!speechSupported) return;
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) { /* ignore */ }
+    }
+
+    /* Playback state */
+    let playMode = "stopped"; // "stopped" | "playing" | "paused"
+    let sessionId = 0;
+    let fallbackTimer = null;
+    let boundaryTimer = null;
+    let keepAliveTimer = null;
+    let visualOnlyMode = false;
+
+    function clearNarrationTimers() {
+      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+      if (boundaryTimer) { clearTimeout(boundaryTimer); boundaryTimer = null; }
+      if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
+    }
+
+    function setActiveWord(idx, shouldScroll) {
+      if (activeSpeakIdx >= 0) {
+        const prevEl = readerView.querySelector('[data-widx="' + activeSpeakIdx + '"]');
+        if (prevEl) prevEl.classList.remove("is-speaking");
+      }
+      activeSpeakIdx = idx;
+      if (idx >= 0 && currentTokens.length) {
+        const el = readerView.querySelector('[data-widx="' + idx + '"]');
+        if (el) {
+          el.classList.add("is-speaking");
+          if (shouldScroll) {
+            const r = el.getBoundingClientRect();
+            const topSafe = 82;
+            const botSafe = window.innerHeight - 108;
+            if (r.top < topSafe || r.bottom > botSafe) {
+              try {
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+              } catch (e) {
+                window.scrollTo(0, Math.max(0, window.scrollY + r.top - window.innerHeight * 0.42));
+              }
+            }
+          }
+        }
+        updateProgressUI(idx + 1);
+      } else {
+        updateProgressUI(0);
+      }
+    }
+
+    function updateProgressUI(doneCount) {
+      const total = currentTokens.length || 0;
+      const clamped = Math.max(0, Math.min(total, doneCount));
+      const pct = total ? Math.round((clamped / total) * 100) : 0;
+      progressScrub.max = String(total);
+      progressScrub.value = String(clamped);
+      progressScrub.style.setProperty("--pct", pct + "%");
+      progressCount.textContent = "Word " + clamped + " / " + total;
+      if (playMode === "playing") {
+        audioStatusLabel.textContent = visualOnlyMode ? "Visual pacing" : "Reading aloud";
+      } else if (playMode === "paused") {
+        audioStatusLabel.textContent = "Paused";
+      } else {
+        audioStatusLabel.textContent = total && clamped >= total ? "Story finished" : "Ready to read";
+      }
+    }
+
+    function updateTransportButtons() {
+      const isPlaying = playMode === "playing";
+      playIcon.hidden = isPlaying;
+      pauseIcon.hidden = !isPlaying;
+      playPauseBtn.setAttribute("aria-label", isPlaying ? "Pause story" : "Play story");
+      stopBtn.disabled = (playMode === "stopped" && activeSpeakIdx < 0);
+      speedPills.forEach((pill) => {
+        const r = Number(pill.getAttribute("data-rate"));
+        pill.setAttribute("aria-pressed", String(r === appState.rate));
+      });
+    }
+
+    function stopNarration(resetIndex) {
+      sessionId++;
+      clearNarrationTimers();
+      cancelSpeechQuietly();
+      playMode = "stopped";
+      visualOnlyMode = false;
+      if (resetIndex) setActiveWord(-1, false);
+      else updateProgressUI(activeSpeakIdx >= 0 ? activeSpeakIdx + 1 : 0);
+      updateTransportButtons();
+    }
+
+    function pauseNarration() {
+      if (playMode !== "playing") return;
+      sessionId++;
+      clearNarrationTimers();
+      cancelSpeechQuietly();
+      playMode = "paused";
+      updateProgressUI(activeSpeakIdx >= 0 ? activeSpeakIdx + 1 : 0);
+      updateTransportButtons();
+    }
+
+    /* ISOLATED SINGLE-WORD PLAYBACK (never chops full-story recording) */
+    function speakIsolatedWord(wordText) {
+      const wasPlaying = playMode === "playing";
+      if (wasPlaying) pauseNarration();
+      cancelSpeechQuietly();
+      if (hasNativeTTS) {
+        try {
+          if (window.AndroidTTS.isReady()) {
+            window.AndroidTTS.speakWord(wordText, Math.max(0.65, Math.min(1.15, appState.rate * 0.92)));
+            return;
+          }
+        } catch (e) { /* fall through */ }
+      }
+      if (!speechSupported) {
+        playGentleChime();
+        showToast("Voice engine unavailable — reading word visually.");
+        return;
+      }
+      refreshVoices();
+      try {
+        const utter = new SpeechSynthesisUtterance(wordText);
+        utter.lang = "en-US";
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+          utter.lang = chosenVoice.lang || "en-US";
+        }
+        utter.rate = Math.max(0.65, Math.min(1.15, appState.rate * 0.92));
+        utter.pitch = 1.0;
+        utter.onerror = function () {
+          playGentleChime();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        playGentleChime();
+        showToast("Could not play word audio in this browser.");
+      }
+    }
+
+    function speakTextShort(text, label) {
+      if (playMode === "playing") pauseNarration();
+      cancelSpeechQuietly();
+      if (hasNativeTTS) {
+        try {
+          if (window.AndroidTTS.isReady()) {
+            if (label) showToast(label, 2400);
+            window.AndroidTTS.speakWord(text, Math.max(0.65, Math.min(1.25, appState.rate * 0.96)));
+            return;
+          }
+        } catch (e) { /* fall through */ }
+      }
+      if (!speechSupported) {
+        playGentleChime();
+        showToast("Voice engine unavailable in this browser.");
+        return;
+      }
+      refreshVoices();
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+          utter.lang = chosenVoice.lang || "en-US";
+        }
+        utter.rate = Math.max(0.65, Math.min(1.25, appState.rate * 0.96));
+        utter.pitch = 1.0;
+        if (label) showToast(label, 2400);
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        playGentleChime();
+        showToast("Voice playback blocked by browser.");
+      }
+    }
+
+    /* FULL-STORY CHUNKED NARRATION WITH ONBOUNDARY + KEEP-ALIVE + TIMER FALLBACK */
+    function buildChunkFromWord(startIdx) {
+      const firstToken = currentTokens[startIdx];
+      if (!firstToken) return null;
+      const pIdx = firstToken.pIdx;
+      const tokens = [];
+      let text = "";
+      const map = [];
+      let i = startIdx;
+      while (i < currentTokens.length && currentTokens[i].pIdx === pIdx) {
+        const tok = currentTokens[i];
+        const piece = tok.text;
+        const startChar = text.length;
+        text += (startChar > 0 ? " " : "") + piece;
+        map.push({ start: startChar > 0 ? startChar + 1 : 0, end: text.length, idx: tok.idx });
+        tokens.push(tok);
+        i++;
+        if (tokens.length >= 22) break;
+      }
+      return { text, map, startIdx, endIdx: i - 1, nextIdx: i };
+    }
+
+    function startVisualFallback(chunk, fromOffset, mySession) {
+      clearTimeout(fallbackTimer);
+      const baseMsPerWord = 395 / Math.max(0.6, appState.rate);
+      let pos = fromOffset;
+      function tick() {
+        if (mySession !== sessionId || playMode !== "playing") return;
+        if (pos >= chunk.map.length) {
+          if (visualOnlyMode) {
+            if (chunk.nextIdx < currentTokens.length) {
+              speakChunk(chunk.nextIdx, mySession);
+            } else {
+              stopNarration(false);
+              showToast("Finished reading the story!");
+            }
+          }
+          return;
+        }
+        const entry = chunk.map[pos];
+        setActiveWord(entry.idx, true);
+        const wordLen = Math.max(2, entry.end - entry.start);
+        const extra = Math.min(240, (wordLen - 4) * 26);
+        pos++;
+        fallbackTimer = setTimeout(tick, Math.max(190, baseMsPerWord + (wordLen > 5 ? extra : 0)));
+      }
+      tick();
+    }
+
+    function speakChunk(startIdx, mySession) {
+      if (mySession !== sessionId || playMode !== "playing") return;
+      if (startIdx >= currentTokens.length) {
+        stopNarration(false);
+        showToast("Finished reading the story!");
+        return;
+      }
+      const chunk = buildChunkFromWord(startIdx);
+      if (!chunk) {
+        stopNarration(false);
+        return;
+      }
+      setActiveWord(chunk.startIdx, true);
+
+      if (hasNativeTTS && !visualOnlyMode) {
+        let nativeReady = false;
+        try { nativeReady = Boolean(window.AndroidTTS.isReady()); } catch (e) { nativeReady = false; }
+        if (nativeReady) {
+          const uttId = "chunk_" + mySession + "_" + chunk.startIdx;
+          let gotRange = false;
+          let doneFlag = false;
+          nativeTTSCallback = function (type, id, val) {
+            if (id !== uttId || mySession !== sessionId || playMode !== "playing") return;
+            if (type === "range") {
+              gotRange = true;
+              if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+              let matched = chunk.map[0];
+              for (let k = 0; k < chunk.map.length; k++) {
+                if (val >= chunk.map[k].start - 1) matched = chunk.map[k];
+                else break;
+              }
+              if (matched) setActiveWord(matched.idx, true);
+            } else if (type === "done") {
+              if (doneFlag) return;
+              doneFlag = true;
+              clearTimeout(fallbackTimer);
+              clearTimeout(boundaryTimer);
+              if (chunk.nextIdx < currentTokens.length) {
+                fallbackTimer = setTimeout(() => speakChunk(chunk.nextIdx, mySession), 110);
+              } else {
+                stopNarration(false);
+                showToast("Finished reading the story!");
+              }
+            } else if (type === "error") {
+              if (doneFlag) return;
+              doneFlag = true;
+              clearTimeout(fallbackTimer);
+              clearTimeout(boundaryTimer);
+              visualOnlyMode = true;
+              startVisualFallback(chunk, 0, mySession);
+            }
+          };
+          clearTimeout(boundaryTimer);
+          boundaryTimer = setTimeout(() => {
+            if (!gotRange && !doneFlag && mySession === sessionId && playMode === "playing") {
+              startVisualFallback(chunk, 1, mySession);
+            }
+          }, 420);
+          try {
+            window.AndroidTTS.speakChunk(chunk.text, Math.max(0.65, Math.min(1.3, appState.rate * 0.96)), uttId);
+            return;
+          } catch (e) { /* fall through */ }
+        }
+      }
+
+      if (!speechSupported || visualOnlyMode) {
+        visualOnlyMode = true;
+        updateProgressUI(chunk.startIdx + 1);
+        startVisualFallback(chunk, 0, mySession);
+        return;
+      }
+
+      refreshVoices();
+      let gotBoundary = false;
+      let finished = false;
+      const utter = new SpeechSynthesisUtterance(chunk.text);
+      utter.lang = "en-US";
+      if (chosenVoice) {
+        utter.voice = chosenVoice;
+        utter.lang = chosenVoice.lang || "en-US";
+      }
+      utter.rate = Math.max(0.65, Math.min(1.3, appState.rate * 0.96));
+      utter.pitch = 1.0;
+
+      utter.onboundary = function (evt) {
+        if (mySession !== sessionId || playMode !== "playing") return;
+        if (evt.name && evt.name !== "word") return;
+        const ci = typeof evt.charIndex === "number" ? evt.charIndex : -1;
+        if (ci < 0) return;
+        gotBoundary = true;
+        if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+        let matched = chunk.map[0];
+        for (let k = 0; k < chunk.map.length; k++) {
+          if (ci >= chunk.map[k].start - 1) matched = chunk.map[k];
+          else break;
+        }
+        if (matched) setActiveWord(matched.idx, true);
+      };
+
+      utter.onend = function () {
+        if (finished || mySession !== sessionId || playMode !== "playing") return;
+        finished = true;
+        clearTimeout(fallbackTimer);
+        clearTimeout(boundaryTimer);
+        if (chunk.nextIdx < currentTokens.length) {
+          fallbackTimer = setTimeout(() => speakChunk(chunk.nextIdx, mySession), 120);
+        } else {
+          stopNarration(false);
+          showToast("Finished reading the story!");
+        }
+      };
+
+      utter.onerror = function (evt) {
+        if (finished || mySession !== sessionId || playMode !== "playing") return;
+        finished = true;
+        clearTimeout(fallbackTimer);
+        clearTimeout(boundaryTimer);
+        if (evt && (evt.error === "canceled" || evt.error === "interrupted")) return;
+        visualOnlyMode = true;
+        showToast("Voice paused — continuing with visual highlight.");
+        startVisualFallback(chunk, 0, mySession);
+      };
+
+      clearTimeout(boundaryTimer);
+      boundaryTimer = setTimeout(() => {
+        if (!gotBoundary && !finished && mySession === sessionId && playMode === "playing") {
+          startVisualFallback(chunk, 1, mySession);
+        }
+      }, 420);
+
+      try {
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        visualOnlyMode = true;
+        showToast("Voice unavailable — using visual reading highlight.");
+        startVisualFallback(chunk, 0, mySession);
+      }
+    }
+
+    function startNarration(fromIdx) {
+      if (!currentStory || !currentTokens.length) return;
+      hideBubble();
+      sessionId++;
+      const mySession = sessionId;
+      clearNarrationTimers();
+      cancelSpeechQuietly();
+      const startAt = (typeof fromIdx === "number" && fromIdx >= 0 && fromIdx < currentTokens.length) ? fromIdx : 0;
+      playMode = "playing";
+      let nativeOk = false;
+      if (hasNativeTTS) {
+        try { nativeOk = Boolean(window.AndroidTTS.isReady()); } catch (e) { nativeOk = false; }
+      }
+      visualOnlyMode = !(speechSupported || nativeOk);
+      updateTransportButtons();
+      if (visualOnlyMode) {
+        showToast("No speech voice here — highlighting words at reading speed.");
+      }
+      if (speechSupported && !nativeOk) {
+        /* Gentle keep-alive for Chromium long narration sessions */
+        keepAliveTimer = setInterval(() => {
+          if (playMode !== "playing" || mySession !== sessionId) return;
+          try {
+            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+          } catch (e) { /* ignore */ }
+        }, 5000);
+      }
+      speakChunk(startAt, mySession);
+    }
+
+    /* ===== TEST VOICE BUTTON ===== */
+    function handleTestVoice() {
+      if (hasNativeTTS) {
+        try {
+          if (window.AndroidTTS.isReady()) {
+            const label = "Voice ready: " + window.AndroidTTS.getVoiceLabel();
+            if (playMode === "playing") pauseNarration();
+            cancelSpeechQuietly();
+            window.AndroidTTS.speakWord("Hello! StoryBuddy is ready to read with you.", Math.max(0.75, Math.min(1.15, appState.rate)));
+            showToast(label, 3400);
+            return;
+          }
+        } catch (e) { /* fall through */ }
+      }
+      if (!speechSupported) {
+        playGentleChime();
+        showToast("Speech API not supported here — visual word highlight stays active.", 3800);
+        return;
+      }
+      refreshVoices();
+      const label = chosenVoice
+        ? "Voice ready: " + chosenVoice.name + " (" + chosenVoice.lang + ")"
+        : "System voice active — playing test greeting...";
+      if (playMode === "playing") pauseNarration();
+      cancelSpeechQuietly();
+      try {
+        const utter = new SpeechSynthesisUtterance("Hello! StoryBuddy is ready to read with you.");
+        utter.lang = "en-US";
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+          utter.lang = chosenVoice.lang || "en-US";
+        }
+        utter.rate = Math.max(0.75, Math.min(1.15, appState.rate));
+        utter.onstart = function () { showToast(label, 3400); };
+        utter.onerror = function () {
+          playGentleChime();
+          showToast("Voice could not start — check device silent switch or volume.", 3600);
+        };
+        window.speechSynthesis.speak(utter);
+        showToast(label, 3400);
+      } catch (e) {
+        playGentleChime();
+        showToast("Browser blocked speech audio — try tapping again.", 3400);
+      }
+    }
+
+    /* ===== FLOATING WORD BUBBLE ===== */
+    function positionBubble(anchorEl) {
+      if (!anchorEl || wordBubble.hidden) return;
+      const rect = anchorEl.getBoundingClientRect();
+      const bRect = wordBubble.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = 12;
+      const topSafe = 62;
+      const botSafe = vh - (audioBar.hidden ? 14 : 84);
+
+      let left = rect.left + rect.width / 2 - bRect.width / 2;
+      left = Math.max(pad, Math.min(vw - bRect.width - pad, left));
+
+      let pos = "above";
+      let top = rect.top - bRect.height - 12;
+      if (top < topSafe) {
+        top = rect.bottom + 12;
+        pos = "below";
+      }
+      if (top + bRect.height > botSafe) {
+        top = Math.max(topSafe, botSafe - bRect.height);
+      }
+
+      wordBubble.style.left = Math.round(left) + "px";
+      wordBubble.style.top = Math.round(top) + "px";
+      wordBubble.setAttribute("data-pos", pos);
+
+      const arrowX = Math.max(18, Math.min(bRect.width - 18, rect.left + rect.width / 2 - left));
+      bubbleArrow.style.left = Math.round(arrowX - 6) + "px";
+    }
+
+    function hideBubble() {
+      if (tappedWordIdx >= 0) {
+        const prev = readerView.querySelector('[data-widx="' + tappedWordIdx + '"]');
+        if (prev) prev.classList.remove("is-tapped");
+      }
+      tappedWordIdx = -1;
+      lastWordEl = null;
+      wordBubble.hidden = true;
+    }
+
+    function openWordBubble(tokenIdx, el) {
+      const tok = currentTokens[tokenIdx];
+      if (!tok) return;
+      if (tappedWordIdx >= 0 && tappedWordIdx !== tokenIdx) {
+        const prev = readerView.querySelector('[data-widx="' + tappedWordIdx + '"]');
+        if (prev) prev.classList.remove("is-tapped");
+      }
+      tappedWordIdx = tokenIdx;
+      lastWordEl = el;
+      el.classList.add("is-tapped");
+
+      bubbleWord.textContent = tok.text;
+      bubbleKu.textContent = lookupTranslation(tok.clean);
+      const note = WORD_NOTES[tok.clean];
+      if (note) {
+        bubbleNote.textContent = note;
+        bubbleNote.hidden = false;
+      } else {
+        bubbleNote.hidden = true;
+      }
+
+      wordBubble.hidden = false;
+      positionBubble(el);
+      speakIsolatedWord(tok.text);
+    }
+
+    /* ===== PURE CSS CONFETTI ===== */
+    function launchConfetti() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      confettiLayer.innerHTML = "";
+      const colors = ["#0F6B6B", "#F59E0B", "#D97706", "#C84630", "#2B8A5B", "#FBBF24", "#1D4E89"];
+      for (let i = 0; i < 48; i++) {
+        const p = document.createElement("span");
+        p.className = "confetti-piece";
+        const left = (Math.random() * 98 + 1).toFixed(1) + "%";
+        const drift = Math.round((Math.random() - 0.5) * 160) + "px";
+        const spin = Math.round(360 + Math.random() * 540) + "deg";
+        const dur = (1.9 + Math.random() * 1.4).toFixed(2) + "s";
+        const delay = (Math.random() * 0.45).toFixed(2) + "s";
+        p.style.left = left;
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty("--drift", drift);
+        p.style.setProperty("--spin", spin);
+        p.style.setProperty("--dur", dur);
+        p.style.setProperty("--delay", delay);
+        if (i % 3 === 0) {
+          p.style.width = "8px";
+          p.style.height = "8px";
+          p.style.borderRadius = "50%";
+        }
+        confettiLayer.appendChild(p);
+      }
+      setTimeout(() => { confettiLayer.innerHTML = ""; }, 4200);
+    }
+
+    /* ===== SAVE OFFLINE HTML COPY ===== */
+    function downloadOfflineCopy() {
+      try {
+        const htmlText = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "StoryBuddy-Kurdish-Offline.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast("Offline HTML file saved!");
+      } catch (e) {
+        showToast("Share or save this page directly from your browser menu.");
+      }
+    }
+
+    /* ===== RENDER LIBRARY VIEW ===== */
+    function renderLibrary() {
+      stopNarration(true);
+      hideBubble();
+      currentStory = null;
+      document.body.classList.remove("in-reader");
+      readerView.hidden = true;
+      audioBar.hidden = true;
+      libraryView.hidden = false;
+
+      const earned = totalStarsEarned();
+      const filterButtons = [
+        { key: "all", label: "All · 8" },
+        ...LEVELS.map((l) => ({ key: String(l.id), label: l.key + " " + l.name }))
+      ].map((f) =>
+        `<button type="button" class="filter-btn" data-filter="${f.key}" aria-pressed="${currentFilter === f.key}">${escapeHtml(f.label)}</button>`
+      ).join("");
+
+      const visibleLevels = currentFilter === "all"
+        ? LEVELS
+        : LEVELS.filter((l) => String(l.id) === currentFilter);
+
+      const sectionsHtml = visibleLevels.map((lv) => {
+        const stories = STORIES.filter((s) => s.level === lv.id);
+        const cardsHtml = stories.map((s) => {
+          const best = Math.min(4, Number(appState.stars[s.id] || 0));
+          const wc = countWords(s);
+          return `
+            <button type="button" class="story-card" data-open-story="${s.id}">
+              <span class="card-art">${ILLUSTRATIONS[s.id] || ""}</span>
+              <span class="card-body">
+                <span class="card-meta tabular">
+                  <span>${lv.key} · ${wc} words</span>
+                  <span class="card-stars" aria-label="${best} of 4 stars">${renderStarGlyphs(best, 4)}</span>
+                </span>
+                <span class="card-title">${escapeHtml(s.title)}</span>
+                <span class="card-title-ku" lang="ckb">${escapeHtml(s.titleKu)}</span>
+                <span class="card-teaser">${escapeHtml(s.teaser)}</span>
+                <span class="card-cta">Read story <span aria-hidden="true">→</span></span>
+              </span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="level-section">
+            <div class="level-heading">
+              <div class="level-heading-left">
+                <h2>Level ${lv.id}: ${escapeHtml(lv.name)}</h2>
+                <span class="level-ku" lang="ckb">${escapeHtml(lv.ku)}</span>
+              </div>
+              <span class="level-hint">${escapeHtml(lv.hint)}</span>
+            </div>
+            <div class="story-grid">${cardsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      libraryView.innerHTML = `
+        <div class="library-hero">
+          <p class="hero-kicker">English → Sorani Kurdish · ${earned} / 32 stars</p>
+          <h1 class="hero-title">Tap any word, listen, and learn a classic fable.</h1>
+          <p class="hero-sub-ku" lang="ckb">چیرۆکێک هەڵبژێرە، گوێ بگرە و لەسەر هەر وشەیەک کلیک بکە!</p>
+          <p class="hero-desc">8 timeless stories across 4 reading levels. Works completely offline with instant RTL Kurdish translations, clear word-by-word voice playback, and 4-star quizzes.</p>
+          <div class="level-filters" role="group" aria-label="Filter by level">${filterButtons}</div>
+          ${renderInstallRowHtml()}
+        </div>
+        ${sectionsHtml}
+        <footer class="library-footer">
+          <span>StoryBuddy · چیرۆکخانە · Offline installable storybook</span>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="link-btn" id="saveOfflineBtn">Save offline copy (.html)</button>
+        </footer>
+      `;
+
+      libraryView.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.getAttribute("data-filter") || "all";
+          renderLibrary();
+        });
+      });
+      libraryView.querySelectorAll("[data-open-story]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const sid = card.getAttribute("data-open-story");
+          openStory(sid);
+        });
+      });
+      const installBtn = $("installAppBtn");
+      if (installBtn) installBtn.addEventListener("click", handleInstallClick);
+      const saveBtn = $("saveOfflineBtn");
+      if (saveBtn) saveBtn.addEventListener("click", downloadOfflineCopy);
+      window.scrollTo(0, 0);
+    }
+
+    /* ===== RENDER QUIZ ===== */
+    function renderQuizHtml(story) {
+      const answeredCount = Object.keys(quizAnswers).length;
+      const correctCount = story.quiz.reduce((acc, q, idx) => acc + (quizAnswers[idx] === q.answer ? 1 : 0), 0);
+      const bestSaved = Math.min(4, Number(appState.stars[story.id] || 0));
+      const allDone = answeredCount === story.quiz.length;
+
+      const cards = story.quiz.map((q, qIdx) => {
+        const picked = quizAnswers[qIdx];
+        const hasPicked = typeof picked === "number";
+        const isCorrect = picked === q.answer;
+        const letters = ["A", "B", "C", "D"];
+        const showHint = Boolean(hintOpen[qIdx]);
+
+        const opts = q.options.map((opt, oIdx) => {
+          let cls = "quiz-opt";
+          if (hasPicked) {
+            if (oIdx === q.answer) cls += " is-correct";
+            else if (oIdx === picked) cls += " is-wrong";
+          }
+          return `
+            <button type="button" class="${cls}" data-q="${qIdx}" data-o="${oIdx}" ${hasPicked ? "disabled" : ""}>
+              <span class="opt-letter">${letters[oIdx]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join("");
+
+        const fb = hasPicked ? `
+          <div class="quiz-feedback ${isCorrect ? "ok" : "wrong"}">
+            <strong>${isCorrect ? "✓ Correct! Great thinking!" : "✕ Not quite — see why:"}</strong>
+            <span>${escapeHtml(q.explainEn)}</span>
+            <span class="fb-ku" lang="ckb">${escapeHtml(q.explainKu)}</span>
+          </div>
+        ` : "";
+
+        return `
+          <div class="quiz-card">
+            <div class="quiz-q-meta tabular">
+              <span>Question ${qIdx + 1} of ${story.quiz.length} · ${escapeHtml(q.type)}</span>
+              ${hasPicked ? `<span>${isCorrect ? "★ 1 star" : "0 stars"}</span>` : ""}
+            </div>
+            <p class="quiz-q-text">${escapeHtml(q.q)}</p>
+            <button type="button" class="hint-toggle" data-hint="${qIdx}" aria-expanded="${showHint}">
+              <span aria-hidden="true">${showHint ? "▾" : "▸"}</span>
+              <span>${showHint ? "Hide Sorani hint" : "Show Sorani hint · ئاماژە"}</span>
+            </button>
+            ${showHint ? `<div class="hint-box" lang="ckb">${escapeHtml(q.hint)}</div>` : ""}
+            <div class="quiz-options">${opts}</div>
+            ${fb}
+          </div>
+        `;
+      }).join("");
+
+      const storyIndex = STORIES.findIndex((s) => s.id === story.id);
+      const nextStory = storyIndex >= 0 && storyIndex < STORIES.length - 1 ? STORIES[storyIndex + 1] : null;
+
+      const banner = allDone ? `
+        <div class="quiz-result-banner">
+          <div class="result-stars" aria-label="${correctCount} of 4 stars">${renderStarGlyphs(correctCount, 4)}</div>
+          <p class="result-title">${correctCount === 4 ? "Perfect score! 4 of 4 stars!" : correctCount >= 3 ? "Awesome reading! " + correctCount + " of 4 stars!" : "Good try! You earned " + correctCount + " of 4 stars."}</p>
+          <p class="result-ku" lang="ckb">${correctCount === 4 ? "ئافەرین! نمرەی تەواوت بەدەست هێنا!" : correctCount >= 3 ? "دەستخۆش! زۆر باش چیرۆکەکەت تێگەیشت!" : "هەوڵێکی باش بوو! دەتوانیت دیسان تاقی بکەیتەوە."}</p>
+          <div class="result-actions">
+            <button type="button" class="btn-secondary" id="retryQuizBtn">Try quiz again</button>
+            ${nextStory ? `<button type="button" class="btn-primary" id="nextStoryAfterQuizBtn">Next: ${escapeHtml(nextStory.title)} →</button>` : `<button type="button" class="btn-primary" id="backShelfAfterQuizBtn">Back to all stories</button>`}
+          </div>
+        </div>
+      ` : "";
+
+      return `
+        <div class="quiz-header">
+          <h3>Comprehension Quiz</h3>
+          <span class="quiz-ku" lang="ckb">پرسیارەکانی تێگەیشتن</span>
+        </div>
+        <p class="quiz-summary tabular">Best saved: ${renderStarGlyphs(bestSaved, 4)} (${bestSaved}/4) · Answered: ${answeredCount}/4</p>
+        ${cards}
+        ${banner}
+      `;
+    }
+
+    function wireQuizEvents(story) {
+      const container = $("quizContainer");
+      if (!container) return;
+      container.querySelectorAll("[data-hint]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qi = Number(btn.getAttribute("data-hint"));
+          hintOpen[qi] = !hintOpen[qi];
+          container.innerHTML = renderQuizHtml(story);
+          wireQuizEvents(story);
+        });
+      });
+      container.querySelectorAll("[data-q][data-o]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qi = Number(btn.getAttribute("data-q"));
+          const oi = Number(btn.getAttribute("data-o"));
+          if (typeof quizAnswers[qi] === "number") return;
+          quizAnswers[qi] = oi;
+          const isCorrect = oi === story.quiz[qi].answer;
+          playGentleChime();
+          const answeredCount = Object.keys(quizAnswers).length;
+          if (answeredCount === story.quiz.length) {
+            const score = story.quiz.reduce((acc, q, idx) => acc + (quizAnswers[idx] === q.answer ? 1 : 0), 0);
+            const prevBest = Number(appState.stars[story.id] || 0);
+            if (score > prevBest) {
+              appState.stars[story.id] = score;
+              saveState();
+              updateTopStars();
+            }
+            if (score >= 3 && !confettiFiredFor[story.id + "_" + score]) {
+              confettiFiredFor[story.id + "_" + score] = true;
+              launchConfetti();
+            }
+            showToast(score === 4 ? "★ 4/4! ئافەرین!" : "Quiz saved: " + score + "/4 stars");
+          } else if (isCorrect) {
+            showToast("✓ Correct!", 1300);
+          }
+          container.innerHTML = renderQuizHtml(story);
+          wireQuizEvents(story);
+        });
+      });
+      const retryBtn = $("retryQuizBtn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          quizAnswers = {};
+          hintOpen = {};
+          confettiFiredFor = {};
+          container.innerHTML = renderQuizHtml(story);
+          wireQuizEvents(story);
+        });
+      }
+      const nextBtn = $("nextStoryAfterQuizBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          const idx = STORIES.findIndex((s) => s.id === story.id);
+          if (idx >= 0 && idx < STORIES.length - 1) openStory(STORIES[idx + 1].id);
+        });
+      }
+      const backBtn = $("backShelfAfterQuizBtn");
+      if (backBtn) backBtn.addEventListener("click", renderLibrary);
+    }
+
+    /* ===== OPEN STORY READER ===== */
+    function openStory(storyId) {
+      const idx = STORIES.findIndex((s) => s.id === storyId);
+      if (idx < 0) return;
+      stopNarration(true);
+      hideBubble();
+      const story = STORIES[idx];
+      currentStory = story;
+      quizAnswers = {};
+      hintOpen = {};
+      confettiFiredFor = {};
+      const level = LEVELS.find((l) => l.id === story.level) || LEVELS[0];
+      const { parsedParagraphs, flat } = tokenizeParagraphs(story.paragraphs);
+      currentTokens = flat;
+
+      const prevStory = idx > 0 ? STORIES[idx - 1] : null;
+      const nextStory = idx < STORIES.length - 1 ? STORIES[idx + 1] : null;
+
+      const proseHtml = parsedParagraphs.map((parts) => {
+        const inner = parts.map((part) => {
+          if (part.type === "sep") return `<span class="punct">${escapeHtml(part.text)}</span>`;
+          return `<button type="button" class="word-btn" data-widx="${part.idx}">${escapeHtml(part.text)}</button>`;
+        }).join("");
+        return `<p>${inner}</p>`;
+      }).join("");
+
+      const bestStars = Math.min(4, Number(appState.stars[story.id] || 0));
+
+      document.body.classList.add("in-reader");
+      libraryView.hidden = true;
+      readerView.hidden = false;
+      audioBar.hidden = false;
+
+      readerView.innerHTML = `
+        <nav class="reader-nav" aria-label="Story navigation">
+          <button type="button" class="back-btn" id="backToShelfBtn">← All stories</button>
+          <div class="pager-pair">
+            <button type="button" class="pager-btn" id="prevStoryBtn" ${prevStory ? "" : "disabled"}>← Prev</button>
+            <button type="button" class="pager-btn" id="nextStoryBtn" ${nextStory ? "" : "disabled"}>Next →</button>
+          </div>
+        </nav>
+
+        <article class="a4-sheet">
+          <div class="story-meta-line tabular">
+            <span>Level ${level.id} · ${escapeHtml(level.name)} · ${flat.length} words</span>
+            <span aria-label="${bestStars} of 4 stars">${renderStarGlyphs(bestStars, 4)}</span>
+          </div>
+          <div class="story-art-frame">${ILLUSTRATIONS[story.id] || ""}</div>
+          <div class="a4-frame">
+            <h1 class="story-title-en">${escapeHtml(story.title)}</h1>
+            <p class="story-title-ku" lang="ckb">${escapeHtml(story.titleKu)}</p>
+            <p class="tap-tip">Tap <strong>any word</strong> to hear it and see its Sorani Kurdish meaning.</p>
+          </div>
+
+          <div class="story-prose" id="storyProse">${proseHtml}</div>
+
+          <aside class="moral-card" aria-label="Moral of the story">
+            <div class="moral-inner">
+              <p class="moral-label">Moral of the Story · پەند و ئامۆژگاری</p>
+              <p class="moral-en">${escapeHtml(story.moralEn)}</p>
+              <p class="moral-ku" lang="ckb">${escapeHtml(story.moralKu)}</p>
+              <button type="button" class="moral-speak-btn" id="listenMoralBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <span>Listen to moral</span>
+              </button>
+            </div>
+          </aside>
+
+          <section class="quiz-section" id="quizContainer">${renderQuizHtml(story)}</section>
+        </article>
+      `;
+
+      $("backToShelfBtn").addEventListener("click", renderLibrary);
+      if (prevStory) $("prevStoryBtn").addEventListener("click", () => openStory(prevStory.id));
+      if (nextStory) $("nextStoryBtn").addEventListener("click", () => openStory(nextStory.id));
+      $("listenMoralBtn").addEventListener("click", () => speakTextShort("Moral of the story: " + story.moralEn));
+
+      $("storyProse").addEventListener("click", (evt) => {
+        const btn = evt.target.closest(".word-btn");
+        if (!btn) return;
+        evt.stopPropagation();
+        const widx = Number(btn.getAttribute("data-widx"));
+        openWordBubble(widx, btn);
+      });
+
+      wireQuizEvents(story);
+      updateProgressUI(0);
+      updateTransportButtons();
+      window.scrollTo(0, 0);
+    }
+
+    /* ===== GLOBAL EVENT BINDINGS ===== */
+    brandHomeBtn.addEventListener("click", renderLibrary);
+    testVoiceBtn.addEventListener("click", handleTestVoice);
+
+    fontDecBtn.addEventListener("click", () => {
+      appState.fontScale = Math.max(0.82, Math.round((appState.fontScale - 0.1) * 100) / 100);
+      applyFontScale();
+      saveState();
+      if (!wordBubble.hidden && lastWordEl) positionBubble(lastWordEl);
+    });
+    fontIncBtn.addEventListener("click", () => {
+      appState.fontScale = Math.min(1.45, Math.round((appState.fontScale + 0.1) * 100) / 100);
+      applyFontScale();
+      saveState();
+      if (!wordBubble.hidden && lastWordEl) positionBubble(lastWordEl);
+    });
+
+    bubbleCloseBtn.addEventListener("click", hideBubble);
+    bubbleListenBtn.addEventListener("click", () => {
+      if (tappedWordIdx >= 0 && currentTokens[tappedWordIdx]) {
+        speakIsolatedWord(currentTokens[tappedWordIdx].text);
+      }
+    });
+    bubbleHereBtn.addEventListener("click", () => {
+      if (tappedWordIdx >= 0) startNarration(tappedWordIdx);
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (playMode === "playing") {
+        pauseNarration();
+      } else {
+        const startAt = (activeSpeakIdx >= 0 && activeSpeakIdx < currentTokens.length - 1)
+          ? activeSpeakIdx
+          : 0;
+        startNarration(startAt);
+      }
+    });
+    stopBtn.addEventListener("click", () => {
+      stopNarration(true);
+      hideBubble();
+    });
+
+    progressScrub.addEventListener("input", () => {
+      const target = Math.max(0, Number(progressScrub.value) - 1);
+      const total = currentTokens.length || 1;
+      const pct = Math.round((Number(progressScrub.value) / total) * 100);
+      progressScrub.style.setProperty("--pct", pct + "%");
+      progressCount.textContent = "Word " + progressScrub.value + " / " + total;
+      if (playMode === "playing") {
+        startNarration(target);
+      } else {
+        setActiveWord(target, false);
+      }
+    });
+
+    speedPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const r = Number(pill.getAttribute("data-rate"));
+        if (!r) return;
+        appState.rate = r;
+        saveState();
+        updateTransportButtons();
+        showToast("Speed: " + r + "×", 1400);
+        if (playMode === "playing") {
+          startNarration(Math.max(0, activeSpeakIdx));
+        }
+      });
+    });
+
+    document.addEventListener("click", (evt) => {
+      if (wordBubble.hidden) return;
+      if (wordBubble.contains(evt.target)) return;
+      if (evt.target.closest && evt.target.closest(".word-btn")) return;
+      hideBubble();
+    });
+    document.addEventListener("keydown", (evt) => {
+      if (evt.key === "Escape" && !wordBubble.hidden) hideBubble();
+    });
+    window.addEventListener("resize", () => {
+      if (!wordBubble.hidden && lastWordEl) positionBubble(lastWordEl);
+    });
+    window.addEventListener("scroll", () => {
+      if (!wordBubble.hidden && lastWordEl) positionBubble(lastWordEl);
+    }, { passive: true });
+    window.addEventListener("pagehide", () => cancelSpeechQuietly());
+
+    /* ===== PWA INSTALL & OFFLINE SUPPORT ===== */
+    let deferredInstallPrompt = null;
+    const isStandaloneApp = (
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+    const isIOSDevice = /iphone|ipad|ipod/i.test(window.navigator.userAgent || "");
+    const installModal = $("installModal");
+    const installModalCloseBtn = $("installModalCloseBtn");
+    const installStepsList = $("installStepsList");
+
+    window.__handleAndroidBack = function () {
+      if (installModal && !installModal.hidden) {
+        installModal.hidden = true;
+        return true;
+      }
+      if (wordBubble && !wordBubble.hidden) {
+        hideBubble();
+        return true;
+      }
+      if (currentStory) {
+        renderLibrary();
+        return true;
+      }
+      return false;
+    };
+
+    function renderInstallRowHtml() {
+      if (isStandaloneApp || hasNativeTTS) return "";
+      const iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`;
+      if (deferredInstallPrompt) {
+        return `<div class="install-row"><button type="button" class="install-app-btn" id="installAppBtn">${iconSvg}<span>Install App on Home Screen</span></button></div>`;
+      }
+      if (isIOSDevice) {
+        return `<div class="install-row"><button type="button" class="install-app-btn secondary" id="installAppBtn">${iconSvg}<span>Install on iPhone / iPad</span></button></div>`;
+      }
+      return `<div class="install-row"><button type="button" class="install-app-btn secondary" id="installAppBtn">${iconSvg}<span>Install as Phone App</span></button></div>`;
+    }
+
+    function openInstallGuide() {
+      if (!installModal || !installStepsList) return;
+      if (isIOSDevice) {
+        installStepsList.innerHTML = `
+          <li>Tap the <strong>Share</strong> button at the bottom of Safari.</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+        `;
+      } else {
+        installStepsList.innerHTML = `
+          <li>On <strong>Android Chrome</strong>: tap the <strong>⋮ menu</strong> (top right), then tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+          <li>On <strong>iPhone Safari</strong>: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+        `;
+      }
+      installModal.hidden = false;
+    }
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        try {
+          await deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          if (res && res.outcome === "accepted") {
+            deferredInstallPrompt = null;
+            showToast("Installing StoryBuddy to your home screen!");
+            if (!currentStory) renderLibrary();
+          }
+          return;
+        } catch (e) { /* fall through to guide */ }
+      }
+      openInstallGuide();
+    }
+
+    if (installModalCloseBtn) {
+      installModalCloseBtn.addEventListener("click", () => { installModal.hidden = true; });
+    }
+    if (installModal) {
+      installModal.addEventListener("click", (evt) => {
+        if (evt.target === installModal) installModal.hidden = true;
+      });
+    }
+    document.addEventListener("keydown", (evt) => {
+      if (evt.key === "Escape" && installModal && !installModal.hidden) installModal.hidden = true;
+    });
+
+    window.addEventListener("beforeinstallprompt", (evt) => {
+      evt.preventDefault();
+      deferredInstallPrompt = evt;
+      if (!currentStory) renderLibrary();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      showToast("StoryBuddy installed on your home screen!");
+      if (!currentStory) renderLibrary();
+    });
+    window.addEventListener("offline", () => showToast("Offline mode — all 8 stories are ready!"));
+    window.addEventListener("online", () => showToast("Back online."));
+
+    /* Register Service Worker safely when served over HTTP(S) */
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    /* ===== BOOT ===== */
+    applyFontScale();
+    updateTopStars();
+    updateTransportButtons();
+    renderLibrary();
+  })();
+  </script>
+</body>
+</html>
